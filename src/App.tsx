@@ -9,9 +9,19 @@ type Listener = (s: number) => void;
 const climb = { s: 0, listeners: new Set<Listener>() };
 const emit = (s: number) => { climb.s = s; climb.listeners.forEach((l) => l(s)); };
 
-const STOP_ALT = [5900, 9000, 12600, 15400, 17800, 19341, 15000, 11500, 8500, 5900];
-const STOP_NAME = ["Trailhead", "Rainforest", "Heath & Moorland", "Alpine Desert", "Arctic", "Uhuru Peak", "Descending", "Descending", "Descending", "Base Camp"];
-const ASCENT: Zone[] = ZONES; // rainforest → arctic
+// Real Lemosho elevations (feet) and place names for each page stop.
+const STOP_ALT = [11483, 11844, 12631, 12795, 15331, 19341, 12959, 9800, 7200, 5381];
+const STOP_NAME = ["Morum Barrier Gate", "Shira 1 Camp", "Shira 2 Camp", "Barranco Camp", "Barafu Camp", "Uhuru Peak", "Millennium Camp", "Mweka Trail", "Rainforest", "Mweka Gate"];
+const ASCENT: Zone[] = ZONES; // Shira 1 → Barafu
+
+type Quality = "high" | "low";
+const QUALITY_KEY = "summit-graphics";
+function initialQuality(): Quality {
+  try { const q = localStorage.getItem(QUALITY_KEY); if (q === "high" || q === "low") return q; } catch { /* storage unavailable */ }
+  const nav = navigator as Navigator & { deviceMemory?: number };
+  const weak = window.matchMedia("(pointer: coarse)").matches || (nav.hardwareConcurrency ?? 8) <= 4 || (nav.deviceMemory ?? 8) <= 4;
+  return weak ? "low" : "high";
+}
 const UPDATED = new Date(__BUILD_DATE__).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
 
 function useClimbDriver(active: boolean) {
@@ -53,6 +63,9 @@ function useReveal(dep: unknown) {
 
 export default function App() {
   const [heli, setHeli] = useState(false);
+  const [quality, setQualityState] = useState<Quality>(initialQuality);
+  const [notice, setNotice] = useState(false);
+  const setQuality = (q: Quality) => { setQualityState(q); setNotice(false); try { localStorage.setItem(QUALITY_KEY, q); } catch { /* ignore */ } };
   useClimbDriver(!heli);
   useReveal(heli);
   const toggleHeli = () => { setHeli((h) => !h); window.scrollTo(0, 0); };
@@ -65,10 +78,21 @@ export default function App() {
   return (
     <div className="site">
       <a className="skip" href={heli ? "#resume" : "#main"}>Skip to content</a>
-      <Header heli={heli} onHeli={toggleHeli} />
+      <Header heli={heli} onHeli={toggleHeli} quality={quality} onQuality={setQuality} />
       {heli ? <Resume /> : (
         <>
-          <SceneLayer />
+          <SceneLayer quality={quality} onSlow={() => {
+            // Only auto-downgrade when the visitor hasn't picked a mode themselves.
+            let chosen = false; try { chosen = !!localStorage.getItem(QUALITY_KEY); } catch { /* ignore */ }
+            if (!chosen) { setQualityState("low"); setNotice(true); }
+          }} />
+          {notice && (
+            <div className="toast" role="status">
+              <span>Switched to <b>Trek</b> graphics for smoother scrolling.</span>
+              <button onClick={() => setQuality("high")}>Use Summit anyway</button>
+              <button aria-label="Dismiss" onClick={() => setNotice(false)}>✕</button>
+            </div>
+          )}
           <main id="main">
             <Hero onHeli={toggleHeli} />
             {ASCENT.map((z, i) => <ZoneStop key={z.id} zone={z} stop={i + 1} />)}
@@ -86,11 +110,13 @@ export default function App() {
 }
 
 /* ------------------------------- 3D layer ------------------------------- */
-function SceneLayer() {
+function SceneLayer({ quality, onSlow }: { quality: Quality; onSlow: () => void }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [state, setState] = useState<"loading" | "ready" | "fallback">("loading");
+  const slowRef = useRef(onSlow); slowRef.current = onSlow;
   useEffect(() => {
     const canvas = canvasRef.current!;
+    setState((s) => (s === "fallback" ? s : "loading"));
     const probe = document.createElement("canvas");
     if (!probe.getContext("webgl2")) { setState("fallback"); return; }
     let scene: import("./scene/MountainScene").MountainScene | undefined;
@@ -102,9 +128,10 @@ function SceneLayer() {
     import("./scene/MountainScene").then(({ MountainScene }) => {
       if (cancelled) return;
       try {
-        scene = new MountainScene(canvas, { mobile, reducedMotion });
+        scene = new MountainScene(canvas, { mobile, reducedMotion, quality });
         scene.setStop(climb.s);
         scene.onFirstFrame = () => setState("ready");
+        scene.onSlow = () => slowRef.current();
         climb.listeners.add(onStop);
         window.addEventListener("pointermove", onMove, { passive: true });
       } catch { setState("fallback"); }
@@ -115,18 +142,19 @@ function SceneLayer() {
       window.removeEventListener("pointermove", onMove);
       scene?.dispose();
     };
-  }, []);
+  }, [quality]);
   return (
     <div className={`scene scene-${state}`} aria-hidden="true">
       <div className="scene-fallback" />
-      <canvas ref={canvasRef} />
+      {/* a fresh canvas per quality level, since a disposed WebGL context can't be reused */}
+      <canvas key={quality} ref={canvasRef} />
       <div className="scene-vignette" />
     </div>
   );
 }
 
 /* ------------------------------- header ------------------------------- */
-function Header({ heli, onHeli }: { heli: boolean; onHeli: () => void }) {
+function Header({ heli, onHeli, quality, onQuality }: { heli: boolean; onHeli: () => void; quality: Quality; onQuality: (q: Quality) => void }) {
   return (
     <header className="topbar">
       <div className="wrap topbar-inner">
@@ -139,13 +167,19 @@ function Header({ heli, onHeli }: { heli: boolean; onHeli: () => void }) {
         </a>
         {!heli && (
           <nav aria-label="Sections" className="nav">
-            <a href="#rainforest">The Climb</a>
+            <a href="#shira1">The Climb</a>
             <a href="#summit">Summit</a>
             <a href="#crags">Projects</a>
             <a href="#register">Papers</a>
             <a href="#coursework">Coursework</a>
             <a href="#basecamp">About</a>
           </nav>
+        )}
+        {!heli && (
+          <div className="gfx" role="group" aria-label="Graphics quality">
+            <button aria-pressed={quality === "high"} onClick={() => onQuality("high")} title="Full 3D: forests, cloud shadows, snow">Summit</button>
+            <button aria-pressed={quality === "low"} onClick={() => onQuality("low")} title="Lighter 3D for older computers and phones">Trek</button>
+          </div>
         )}
         <button className="heli" onClick={onHeli} aria-pressed={heli}>
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
@@ -164,24 +198,24 @@ function Hero({ onHeli }: { onHeli: () => void }) {
     <section className="stop hero" data-stop="0" aria-labelledby="hero-h">
       <div className="wrap">
         <div className="hero-copy">
-          <span className="sign">TRAILHEAD · 5,900 FT · KILIMANJARO</span>
+          <span className="sign">MORUM BARRIER GATE · 11,483 FT · LEMOSHO ROUTE</span>
           <h1 id="hero-h">Steven Kiss</h1>
           <p className="tagline">Machine learning engineer &amp; researcher</p>
           <p className="lede">I fine-tune LLMs into recommenders, build retrieval systems people actually use, and research how language models build knowledge. BS/MS Computer Science at Purdue.</p>
           <ul className="proof" aria-label="Highlights">
-            <li><a href="#arctic"><b>38.6%</b> Recall@10 · Ibotta</a></li>
-            <li><a href="#alpine"><b>1st</b> AI Forge Showcase</a></li>
-            <li><a href="#alpine"><b>1st</b> BME Research Symposium</a></li>
+            <li><a href="#barafu"><b>38.6%</b> Recall@10 · Ibotta</a></li>
+            <li><a href="#barranco"><b>1st</b> AI Forge Showcase</a></li>
+            <li><a href="#barranco"><b>1st</b> BME Research Symposium</a></li>
           </ul>
           <div className="cta-row">
-            <a className="cta primary" href="#rainforest">Start the climb <span aria-hidden="true">↓</span></a>
+            <a className="cta primary" href="#shira1">Start the climb <span aria-hidden="true">↓</span></a>
             <button className="cta" onClick={onHeli}>Heli drop · Résumé</button>
             <a className="cta ghost" href="#summit">Get in touch</a>
           </div>
-          <p className="footnote">I summited Kilimanjaro. This site retraces the climb: one camp for each chapter of my career.</p>
+          <p className="footnote">I summited Kilimanjaro on the 7-day Lemosho route. This site retraces it, camp by camp: one camp for each chapter of my career.</p>
         </div>
       </div>
-      <a className="scroll-cue" href="#rainforest" aria-label="Scroll to start the climb"><span /></a>
+      <a className="scroll-cue" href="#shira1" aria-label="Scroll to start the climb"><span /></a>
     </section>
   );
 }
@@ -191,7 +225,7 @@ function ZoneStop({ zone, stop }: { zone: Zone; stop: number }) {
   return (
     <section id={zone.id} className="stop" data-stop={stop} style={{ ["--accent" as string]: zone.accent }} aria-labelledby={`${zone.id}-h`}>
       <div className="wrap">
-        <div className="panel reveal">
+        <div className="panel zone-panel reveal">
           <div className="zone-head">
             <span className="mono-label accent">{zone.camp} · {zone.alt}</span>
             <h2 id={`${zone.id}-h`}>{zone.name}</h2>
@@ -233,9 +267,9 @@ function SummitStop({ onHeli }: { onHeli: () => void }) {
     <section id="summit" className="stop" data-stop="5" style={{ ["--accent" as string]: "#f2c46d" }} aria-labelledby="summit-h">
       <div className="wrap">
         <div className="panel summit-panel reveal">
-          <span className="sign">UHURU PEAK · 19,341 FT · 5,895 M</span>
+          <span className="sign">DAY 6 · UHURU PEAK · 19,341 FT · 5,895 M</span>
           <h2 id="summit-h">Sunrise at the top. <span className="dim">For now.</span></h2>
-          <p className="lede">Every summit is a camp for the next one. I'm looking for a Summer 2027 ML or research internship in recommender systems, retrieval, knowledge graphs, or LLM fine-tuning.</p>
+          <p className="lede">We left Barafu around midnight, walked the crater rim past Stella Point, and reached Uhuru as the sun came up over Mawenzi. Every summit is a camp for the next one. I'm looking for a Summer 2027 ML or research internship in recommender systems, retrieval, knowledge graphs, or LLM fine-tuning.</p>
           <div className="cta-row">
             <a className="cta primary" href={`mailto:${CONTACT.email}`}>Email me</a>
             <a className="cta" href={CONTACT.linkedin} target="_blank" rel="noreferrer">LinkedIn</a>
@@ -256,7 +290,7 @@ function SideCrags() {
       <div className="wrap">
         <div className="panel wide reveal">
           <div className="zone-head">
-            <span className="mono-label accent">OFF-ROUTE · SIDE PROJECTS</span>
+            <span className="mono-label accent">DESCENT · MILLENNIUM CAMP · 12,959 FT</span>
             <h2 id="crags-h">Side crags</h2>
             <p className="muted">Things I built for fun on rest days, graded like boulder problems: short, hard, and worth another try.</p>
           </div>
@@ -283,7 +317,7 @@ function TrailRegister() {
       <div className="wrap">
         <div className="panel wide reveal">
           <div className="zone-head">
-            <span className="mono-label accent">SIGNED IN ALONG THE WAY</span>
+            <span className="mono-label accent">MWEKA TRAIL · SIGNED IN ALONG THE WAY</span>
             <h2 id="register-h">Trail register</h2>
             <p className="muted">Papers and posters from research and coursework.</p>
           </div>
@@ -310,7 +344,7 @@ function TrainingLog() {
       <div className="wrap">
         <div className="panel wide reveal">
           <div className="zone-head">
-            <span className="mono-label accent">TRAINING LOG · PURDUE BS/MS COMPUTER SCIENCE</span>
+            <span className="mono-label accent">THROUGH THE RAINFOREST · TRAINING LOG</span>
             <h2 id="coursework-h">Coursework</h2>
             <p className="muted">Every CS, math and statistics course on my transcript, with grades. Concentration in Machine Intelligence.</p>
           </div>
@@ -353,7 +387,7 @@ function BaseCamp() {
         <div className="panel wide reveal">
           <div className="base-grid">
             <div className="zone-head">
-              <span className="mono-label accent">BACK AT BASE CAMP · ABOUT ME</span>
+              <span className="mono-label accent">DAY 7 · MWEKA GATE · 5,381 FT · ABOUT ME</span>
               <h2 id="basecamp-h">Off the clock</h2>
               <p>I grew up in Colorado with a Hungarian dad who got me on skis before I could walk and on a mountain bike by third grade. The mountains taught me to break a big objective into pitches and keep moving. I bring that to ML work too: tight evaluation, honest baselines, one step at a time.</p>
             </div>
@@ -364,7 +398,7 @@ function BaseCamp() {
                 ))}
               </div>
               <div className="gear-panel" aria-live="polite">
-                <img key={hobby.photo} src={hobby.photo} alt={`Steven ${hobby.title.toLowerCase()}`} loading="lazy" width="1400" height="1050" />
+                <img key={hobby.photo} src={hobby.photo} alt={`Steven ${hobby.title.toLowerCase()}`} loading="lazy" width="1400" height="1050" style={{ objectPosition: hobby.focus ?? "50% 50%" }} />
                 <div className="gear-text">
                   <h3>{hobby.title}</h3>
                   <p>{hobby.text}</p>

@@ -29,15 +29,15 @@ export interface Zone {
   routes: Route[];
 }
 
-// Ordered trailhead → summit, i.e. oldest → newest. Each camp is one chapter.
+// Lemosho route camps, oldest → newest. Each camp is one chapter (see context/kilimanjaro-lemosho.md).
 export const ZONES: Zone[] = [
   {
-    id: "rainforest",
-    camp: "CAMP 1",
-    name: "Rainforest",
-    alt: "6,000 – 9,200 FT",
+    id: "shira1",
+    camp: "DAY 1",
+    name: "Shira 1 Camp",
+    alt: "11,844 FT · SHIRA PLATEAU",
     accent: "#93d6a4",
-    blurb: "Where the climb starts. Chip design at MITRE before college, then my first research team.",
+    blurb: "An easy first walk across the plateau to start acclimatizing. Where my climb started too: chip design at MITRE before college, then my first research team.",
     routes: [
       {
         org: "The MITRE Corporation",
@@ -76,12 +76,12 @@ export const ZONES: Zone[] = [
     ],
   },
   {
-    id: "moorland",
-    camp: "CAMP 2",
-    name: "Heath & Moorland",
-    alt: "9,200 – 13,200 FT",
+    id: "shira2",
+    camp: "DAY 2",
+    name: "Shira 2 Camp",
+    alt: "12,631 FT · HEATH & MOORLAND",
     accent: "#cfb0e0",
-    blurb: "The trees thin out. First industry internship, then leading the team that carried the work on.",
+    blurb: "Past Cathedral Peak, with Mount Meru on the horizon at sunset. My first industry internship, then leading the team that carried the work on.",
     routes: [
       {
         org: "Kimberly-Clark",
@@ -117,12 +117,12 @@ export const ZONES: Zone[] = [
     ],
   },
   {
-    id: "alpine",
-    camp: "CAMP 3",
-    name: "Alpine Desert",
-    alt: "13,200 – 16,500 FT",
+    id: "barranco",
+    camp: "DAY 3 · VIA LAVA TOWER (15,091 FT)",
+    name: "Barranco Camp",
+    alt: "12,795 FT · ALPINE DESERT",
     accent: "#e3ad72",
-    blurb: "Exposed, technical terrain. Two research labs at once, and two first-place finishes.",
+    blurb: "Climb high, sleep low: lunch at Lava Tower, then down under the Barranco Wall. Two research labs at once, and two first-place finishes.",
     routes: [
       {
         org: "AI Forge — ChiPT",
@@ -163,12 +163,12 @@ export const ZONES: Zone[] = [
     ],
   },
   {
-    id: "arctic",
-    camp: "CAMP 4",
-    name: "Arctic Summit Zone",
-    alt: "16,500 – 19,341 FT",
+    id: "barafu",
+    camp: "DAYS 4–5 · VIA BARRANCO WALL & KARANGA",
+    name: "Barafu Camp",
+    alt: "15,331 FT · SUMMIT BASE CAMP",
     accent: "#a9d2f0",
-    blurb: "Thin air. LLMs in production at Ibotta, then graduate research on how models build knowledge.",
+    blurb: "Up the Barranco Wall, across Karanga, to the last camp before the summit. LLMs in production at Ibotta, now graduate research on how models build knowledge.",
     routes: [
       {
         org: "Ibotta",
@@ -340,9 +340,9 @@ export const COURSE_GROUPS: CourseGroup[] = [
   },
 ];
 
-export interface Hobby { id: string; title: string; text: string; spots: string[]; photo: string }
+export interface Hobby { id: string; title: string; text: string; spots: string[]; photo: string; focus?: string }
 export const HOBBIES: Hobby[] = [
-  { id: "climbing", title: "Rock Climbing", photo: "/images/climbing.webp", text: "I've been hooked since senior year of high school. I love outdoor lead and top rope most, and I boulder too. Shelf Road is my home crag and Poudre Canyon is a close second. I've also crack climbed at Indian Creek and spent a weekend at Red River Gorge with friends from Purdue.", spots: ["Shelf Road", "Poudre Canyon", "Indian Creek", "Red River Gorge"] },
+  { id: "climbing", title: "Rock Climbing", photo: "/images/climbing.webp", focus: "50% 6%", text: "I've been hooked since senior year of high school. I love outdoor lead and top rope most, and I boulder too. Shelf Road is my home crag and Poudre Canyon is a close second. I've also crack climbed at Indian Creek and spent a weekend at Red River Gorge with friends from Purdue.", spots: ["Shelf Road", "Poudre Canyon", "Indian Creek", "Red River Gorge"] },
   { id: "skiing", title: "Skiing", photo: "/images/skiing.webp", text: "I've been skiing since before I could walk. Breckenridge is my go-to, and Horseshoe Bowl is still my favorite run: it was my first double black, and I skied it with my dad. Lately I'm learning to snowboard too.", spots: ["Breckenridge", "Horseshoe Bowl"] },
   { id: "biking", title: "Mountain Biking", photo: "/images/biking.webp", text: "Biking has always been how my dad and I bond. We started on the backyard trails and moved on to road trips. Fruita is my favorite Colorado spot, and Captain Ahab's in Moab is my top ride.", spots: ["Fruita", "Moab", "Santa Fe"] },
   { id: "gym", title: "Gym", photo: "/images/gym.webp", text: "It started with home equipment I bought in high school. Now it's the part of my week that keeps my head clear. Favorite day: back and biceps.", spots: ["Back & biceps"] },
