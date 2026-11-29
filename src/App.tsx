@@ -236,15 +236,16 @@ function SideCrags() {
         <div className="register">
           <div className="register-head">
             <h3>Trail register</h3>
-            <span className="muted">Research papers and posters from coursework, signed in along the way.</span>
+            <span className="muted">Papers and posters from research and coursework, signed in along the way.</span>
           </div>
           <div className="paper-grid">
             {PAPERS.map((p) => (
-              <div key={p.title} className="paper reveal">
+              <a key={p.title} className="paper reveal" href={p.href} target="_blank" rel="noreferrer">
                 <span className="mono-label brown">{p.kind}</span>
                 <strong>{p.title}</strong>
-                <span>{p.desc}</span>
-              </div>
+                <span className="paper-desc">{p.desc}</span>
+                <span className="paper-link">Read PDF →</span>
+              </a>
             ))}
           </div>
         </div>
@@ -343,7 +344,7 @@ function Resume() {
         <section>
           <h2>Projects &amp; papers</h2>
           {CRAGS.map((c) => <div key={c.name} className="resume-row tight"><strong>{c.name}</strong><span>{c.desc}</span></div>)}
-          {PAPERS.map((p) => <div key={p.title} className="resume-row tight"><strong>{p.title}</strong><span>{p.kind.toLowerCase()}</span></div>)}
+          {PAPERS.map((p) => <div key={p.title} className="resume-row tight"><a href={p.href} target="_blank" rel="noreferrer"><strong>{p.title}</strong></a><span>{p.kind.toLowerCase()}</span></div>)}
         </section>
       </div>
     </main>

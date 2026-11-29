@@ -198,9 +198,11 @@ export const CRAGS: Crag[] = [
 
 export interface Paper { kind: string; title: string; desc: string; href?: string }
 export const PAPERS: Paper[] = [
-  { kind: "PAPER · TEAM OF 5", title: "Isolating Real Concept Drift in Streaming Data", desc: "Two new metrics, DIH and KLAUC, that separate real drift from virtual drift and predict when online learning pays off." },
-  { kind: "PAPER · SOLO", title: "Adaptive Block Metropolis-Hastings Sampling for Text Generation", desc: "An inference-time sampler on Llama 3.2 1B that optimizes whole-sequence quality, diversity and safety." },
-  { kind: "POSTER · NSIC", title: "US Weather, Optics & Laser Data: Unsupervised ML", desc: "Temporal K-means with Hungarian matching to track atmospheric clusters across a year of NSIC data." },
+  { kind: "POSTER · LEAD AUTHOR · 1ST PLACE", title: "AI for Prediction of Post-Pancreatectomy Textbook Outcomes", desc: "A multimodal model that fuses health records with organ-level CT radiomics across 311 patients. The best fusion reached 0.72 cross-validated AUROC.", href: "/papers/medical-imaging-poster.pdf" },
+  { kind: "POSTER · CO-DEVELOPER", title: "Scalable Human-in-the-Loop RAG Knowledge Assistance", desc: "ChiPT applied to workforce training: instructor-verified AI answers grounded in company documents, built on FastAPI, Qwen3 and Milvus Lite.", href: "/papers/rag-chipt-poster.pdf" },
+  { kind: "POSTER · TEAM LEAD · NSIC", title: "US Weather, Optics & Laser Data: Unsupervised ML", desc: "Temporal K-means with Hungarian matching to track atmospheric clusters across a year of NSIC data.", href: "/papers/nsic-poster.pdf" },
+  { kind: "PAPER · TEAM OF 5", title: "Isolating Real Concept Drift in Streaming Data", desc: "Two new metrics, DIH and KLAUC, that separate real drift from virtual drift and predict when online learning pays off.", href: "/papers/concept-drift.pdf" },
+  { kind: "PAPER · TEAM PROJECT", title: "Adaptive Block Metropolis-Hastings Sampling for Text Generation", desc: "An inference-time sampler on Llama 3.2 1B that optimizes whole-sequence quality, diversity and safety.", href: "/papers/adaptive-mh-sampling.pdf" },
 ];
 
 export interface Hobby { id: string; title: string; text: string; spots: string[]; photo: string }
