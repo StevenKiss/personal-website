@@ -1,3 +1,4 @@
+import { pic } from "./img";
 import { useEffect, useRef, useState } from "react";
 import { CONTACT, COURSE_GROUPS, CRAGS, GPA, HOBBIES, PAPERS, TRANSCRIPT_PDF, ZONES, type Route, type Zone } from "./data";
 
@@ -301,7 +302,7 @@ function RouteCard({ r }: { r: Route }) {
       <div className="rack"><span className="mono-label muted">RACK</span>{r.rack.map((t) => <span key={t} className="chip">{t}</span>)}</div>
       {r.photos && (
         <div className="route-photos">
-          {r.photos.map((p) => <a key={p.src} href={p.src} target="_blank" rel="noreferrer"><img src={p.src} alt={p.alt} loading="lazy" /></a>)}
+          {r.photos.map((p) => <a key={p.src} href={p.src} target="_blank" rel="noreferrer"><img {...pic(p.src, "(min-width: 1100px) 230px, 45vw")} alt={p.alt} loading="lazy" /></a>)}
         </div>
       )}
       {(r.caseStudy || r.links) && (
@@ -332,8 +333,8 @@ function SummitStop({ onHeli }: { onHeli: () => void }) {
           </div>
           <p className="mono-label muted">{CONTACT.email}</p>
           <div className="summit-photos">
-            <figure><img src="/images/kilimanjaro-summit-sunrise.webp" alt="Climbers on the final push to the summit as the sun rises over the clouds" loading="lazy" /><figcaption>Summit night, just before sunrise</figcaption></figure>
-            <figure><img src="/images/kilimanjaro-uhuru-sign.webp" alt="Steven at the Uhuru Peak summit sign" loading="lazy" style={{ objectPosition: "50% 70%" }} /><figcaption>Uhuru Peak, 6:51 am</figcaption></figure>
+            <figure><img {...pic("/images/kilimanjaro-summit-sunrise.webp", "(min-width: 1100px) 290px, 45vw")} alt="Climbers on the final push to the summit as the sun rises over the clouds" loading="lazy" /><figcaption>Summit night, just before sunrise</figcaption></figure>
+            <figure><img {...pic("/images/kilimanjaro-uhuru-sign.webp", "(min-width: 1100px) 290px, 45vw")} alt="Steven at the Uhuru Peak summit sign" loading="lazy" style={{ objectPosition: "50% 70%" }} /><figcaption>Uhuru Peak, 6:51 am</figcaption></figure>
           </div>
         </div>
       </div>
@@ -438,10 +439,10 @@ function TrainingLog() {
 /* ------------------------------- base camp ------------------------------- */
 function BaseCamp() {
   const [sel, setSel] = useState(HOBBIES[0].id);
-  const [pic, setPic] = useState(0);
+  const [picIdx, setPicIdx] = useState(0);
   const hobby = HOBBIES.find((h) => h.id === sel) ?? HOBBIES[0];
-  const photo = hobby.photos[Math.min(pic, hobby.photos.length - 1)];
-  const choose = (id: string) => { setSel(id); setPic(0); };
+  const photo = hobby.photos[Math.min(picIdx, hobby.photos.length - 1)];
+  const choose = (id: string) => { setSel(id); setPicIdx(0); };
   return (
     <section id="basecamp" className="stop" data-stop="9" style={{ ["--accent" as string]: "#e7c77a" }} aria-labelledby="basecamp-h">
       <div className="wrap">
@@ -451,7 +452,7 @@ function BaseCamp() {
               <span className="mono-label accent">DAY 7 · MWEKA GATE · 5,381 FT · ABOUT ME</span>
               <h2 id="basecamp-h">Off the clock</h2>
               <div className="about-row">
-                <img className="portrait" src="/images/portrait-longs-peak.webp" alt="Steven Kiss smiling in hiking gear with Longs Peak behind him" loading="lazy" />
+                <img className="portrait" {...pic("/images/portrait-longs-peak.webp", "150px")} alt="Steven Kiss smiling in hiking gear with Longs Peak behind him" loading="lazy" />
                 <p>I grew up in Colorado with a Hungarian dad who got me on skis before I could walk and on a mountain bike by third grade. The mountains taught me to break a big objective into pitches and keep moving. I bring that to ML work too: tight evaluation, honest baselines, one step at a time.</p>
               </div>
             </div>
@@ -463,15 +464,15 @@ function BaseCamp() {
               </div>
               <div className="gear-panel" aria-live="polite">
                 {photo ? (
-                  <img key={photo.src} src={photo.src} alt={`Steven ${hobby.title.toLowerCase()}`} loading="lazy" width="1400" height="1050" style={{ objectPosition: photo.focus ?? "50% 50%" }} />
+                  <img key={photo.src} {...pic(photo.src, "(min-width: 1100px) 400px, 90vw")} alt={`Steven ${hobby.title.toLowerCase()}`} loading="lazy" style={{ objectPosition: photo.focus ?? "50% 50%" }} />
                 ) : (
                   <div className="gear-nophoto" aria-hidden="true">{hobby.title}</div>
                 )}
                 {hobby.photos.length > 1 && (
                   <div className="thumbs" role="group" aria-label={`${hobby.title} photos`}>
                     {hobby.photos.map((p, i) => (
-                      <button key={p.src} className={`thumb${i === pic ? " on" : ""}`} aria-pressed={i === pic} aria-label={`Photo ${i + 1} of ${hobby.photos.length}`} onClick={() => setPic(i)}>
-                        <img src={p.src} alt="" loading="lazy" style={{ objectPosition: p.focus ?? "50% 50%" }} />
+                      <button key={p.src} className={`thumb${i === picIdx ? " on" : ""}`} aria-pressed={i === picIdx} aria-label={`Photo ${i + 1} of ${hobby.photos.length}`} onClick={() => setPicIdx(i)}>
+                        <img {...pic(p.src, "64px")} alt="" loading="lazy" style={{ objectPosition: p.focus ?? "50% 50%" }} />
                       </button>
                     ))}
                   </div>

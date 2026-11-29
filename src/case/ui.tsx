@@ -1,3 +1,4 @@
+import { pic } from "../img";
 import type { ReactNode } from "react";
 
 /* Small building blocks shared by the case-study pages. */
@@ -113,7 +114,7 @@ export function Photos({ items }: { items: { src: string; alt: string; caption: 
     <div className="cs-photos">
       {items.map((p) => (
         <figure key={p.src} className={p.wide ? "wide" : undefined}>
-          <a href={p.src} target="_blank" rel="noreferrer"><img src={p.src} alt={p.alt} loading="lazy" style={{ objectPosition: p.focus ?? "50% 40%" }} /></a>
+          <a href={p.src} target="_blank" rel="noreferrer"><img {...pic(p.src, p.wide ? "(min-width: 980px) 640px, 100vw" : "(min-width: 980px) 320px, 50vw")} alt={p.alt} loading="lazy" style={{ objectPosition: p.focus ?? "50% 40%" }} /></a>
           <figcaption>{p.caption}</figcaption>
         </figure>
       ))}
