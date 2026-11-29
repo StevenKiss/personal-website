@@ -198,6 +198,7 @@ main, .topbar, .altimeter { position: relative; z-index: 1; }
 }
 
 /* ---------------- crags detail + coursework ---------------- */
+.crag-private { margin-top: auto; }
 .crag-points { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 5px; font-size: 13.5px; color: #d6d0c3; }
 .gpa-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; }
 .gpa { display: flex; align-items: baseline; gap: 12px; }

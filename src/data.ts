@@ -216,8 +216,19 @@ export const ZONES: Zone[] = [
   },
 ];
 
-export interface Crag { name: string; grade: string; when: string; desc: string; points: string[]; rack: string[]; href?: string }
+export interface Crag { name: string; grade: string; when: string; desc: string; points: string[]; rack: string[]; href?: string; private?: string }
 export const CRAGS: Crag[] = [
+  {
+    name: "Rebalancer", grade: "V6", when: "Aug 2026 – Present",
+    desc: "Automates my dad's end-of-day trading strategy: a serverless worker that rebalances his brokerage position minutes before each market close. Live with real money since September 2026.",
+    points: [
+      "Practice and live modes share one pipeline right up to the order boundary, so every live trade follows a path that already ran clean in practice.",
+      "Fail-closed by design: each order is submitted at most once, and any ambiguous result stops for manual review instead of retrying.",
+      "Live trading sits behind MFA-gated access, account allowlists, size limits and an emergency stop, with 180+ tests.",
+    ],
+    rack: ["Python", "Cloudflare Workers", "Durable Workflows", "D1", "Schwab API"],
+    private: "Private · handles real money",
+  },
   {
     name: "DoodleVault", grade: "V5", when: "Mar – Jul 2025",
     desc: "A drawing-dataset creator: anyone can sketch labeled doodles that come out ready for ML training.",
@@ -258,13 +269,15 @@ export const CRAGS: Crag[] = [
     rack: ["C", "x86-64", "Lex", "Yacc"],
   },
   {
-    name: "Internship Radar", grade: "V3", when: "2026",
-    desc: "A zero-model job pipeline that runs on GitHub Actions every two hours, deduping postings into a daily digest.",
+    name: "Internship Radar", grade: "V3", when: "Nov 2026 – Present",
+    desc: "A job collector that makes no AI calls. Twice a day it reads eleven public internship feeds, removes duplicates across boards, and queues fresh postings for review.",
     points: [
-      "Deterministic checkpoints only advance after rows are written and verified.",
-      "URL normalization keeps requisition IDs and strips tracking parameters.",
+      "Deduplicates by exact URL and requisition ID, never by fuzzy title matching, and strips tracking parameters.",
+      "Fails closed: if any source fails, nothing is written, and every write is read back and replanned to prove a rerun would add zero rows.",
+      "A Cloudflare cron triggers GitHub Actions, with one UTC schedule that handles daylight saving time.",
     ],
-    rack: ["Python", "GitHub Actions", "Sheets API"],
+    rack: ["Python", "GitHub Actions", "Cloudflare Workers", "Sheets API"],
+    private: "Private repo",
   },
   {
     name: "E-Commerce Platform", grade: "V3", when: "Oct – Dec 2023",
