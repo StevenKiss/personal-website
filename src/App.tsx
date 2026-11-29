@@ -237,7 +237,10 @@ function Hero({ onHeli }: { onHeli: () => void }) {
     <section className="stop hero" data-stop="0" aria-labelledby="hero-h">
       <div className="wrap">
         <div className="hero-copy">
-          <span className="sign">LONDOROSSI GATE · 7,380 FT · LEMOSHO ROUTE</span>
+          <div className="hero-id">
+            <img className="avatar" src="/images/avatar.webp" alt="Steven Kiss" width="96" height="96" />
+            <span className="sign">LONDOROSSI GATE · 7,380 FT · LEMOSHO ROUTE</span>
+          </div>
           <h1 id="hero-h">Steven Kiss</h1>
           <p className="tagline">Machine learning engineer &amp; researcher</p>
           <p className="lede">I fine-tune LLMs into recommenders, build retrieval systems people actually use, and research how language models build knowledge. BS/MS Computer Science at Purdue.</p>
@@ -447,8 +450,10 @@ function BaseCamp() {
             <div className="zone-head">
               <span className="mono-label accent">DAY 7 · MWEKA GATE · 5,381 FT · ABOUT ME</span>
               <h2 id="basecamp-h">Off the clock</h2>
-              <img className="portrait" src="/images/portrait-longs-peak.webp" alt="Steven Kiss smiling in hiking gear with Longs Peak behind him" loading="lazy" width="1200" height="1600" />
-              <p>I grew up in Colorado with a Hungarian dad who got me on skis before I could walk and on a mountain bike by third grade. The mountains taught me to break a big objective into pitches and keep moving. I bring that to ML work too: tight evaluation, honest baselines, one step at a time.</p>
+              <div className="about-row">
+                <img className="portrait" src="/images/portrait-longs-peak.webp" alt="Steven Kiss smiling in hiking gear with Longs Peak behind him" loading="lazy" />
+                <p>I grew up in Colorado with a Hungarian dad who got me on skis before I could walk and on a mountain bike by third grade. The mountains taught me to break a big objective into pitches and keep moving. I bring that to ML work too: tight evaluation, honest baselines, one step at a time.</p>
+              </div>
             </div>
             <div className="gear">
               <div role="group" aria-label="Hobbies" className="gear-row">
