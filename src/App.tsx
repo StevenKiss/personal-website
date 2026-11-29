@@ -296,7 +296,18 @@ function RouteCard({ r }: { r: Route }) {
       </div>
       <ul className="pitches">{r.pitches.map((p) => <li key={p}>{p}</li>)}</ul>
       <div className="rack"><span className="mono-label muted">RACK</span>{r.rack.map((t) => <span key={t} className="chip">{t}</span>)}</div>
-      {r.caseStudy && <a className="case-link" href={r.caseStudy}>Read the case study <span aria-hidden="true">→</span></a>}
+      {r.photos && (
+        <div className="route-photos">
+          {r.photos.map((p) => <a key={p.src} href={p.src} target="_blank" rel="noreferrer"><img src={p.src} alt={p.alt} loading="lazy" /></a>)}
+        </div>
+      )}
+      {(r.caseStudy || r.links) && (
+        <div className="route-links">
+          {r.caseStudy && <a className="case-link" href={r.caseStudy}>Read the case study <span aria-hidden="true">→</span></a>}
+          {r.links?.map((l) => <a key={l.href} className="res-link" href={l.href} target="_blank" rel="noreferrer">{l.label}</a>)}
+          {r.links && <a className="res-link" href="#register">All papers &amp; posters</a>}
+        </div>
+      )}
     </article>
   );
 }

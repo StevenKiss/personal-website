@@ -19,6 +19,8 @@ export interface Route {
   pitches: string[];
   rack: string[];
   caseStudy?: string;
+  links?: { label: string; href: string }[];
+  photos?: { src: string; alt: string }[];
 }
 export interface Zone {
   id: string;
@@ -59,6 +61,7 @@ export const ZONES: Zone[] = [
       },
       {
         org: "National Space Intelligence Center",
+        links: [{ label: "Poster (PDF)", href: "/papers/nsic-poster.pdf" }],
         role: "Undergraduate Researcher · Team Lead",
         when: "Jan – May 2025",
         where: "via The Data Mine · West Lafayette, IN",
@@ -127,6 +130,8 @@ export const ZONES: Zone[] = [
     routes: [
       {
         org: "AI Forge — ChiPT", caseStudy: "/work/chipt/",
+        links: [{ label: "Poster (PDF)", href: "/papers/rag-chipt-poster.pdf" }],
+        photos: [{ src: "/images/chipt-team-first-place.webp", alt: "The ChiPT team with their first-place award" }, { src: "/images/chipt-stage-presentation.webp", alt: "Presenting ChiPT on stage at the AI Forge Showcase" }],
         role: "Undergraduate Researcher · Co-developer",
         when: "Sept 2025 – May 2026",
         where: "West Lafayette, IN",
@@ -145,6 +150,8 @@ export const ZONES: Zone[] = [
       },
       {
         org: "TMIC Lab", caseStudy: "/work/tmic/",
+        links: [{ label: "Poster (PDF)", href: "/papers/medical-imaging-poster.pdf" }],
+        photos: [{ src: "/images/tmic-award-first-place.webp", alt: "Receiving first place at the BME Research Symposium" }, { src: "/images/tmic-poster-presenting.webp", alt: "Presenting the poster at the symposium" }],
         role: "Undergraduate Researcher",
         when: "Sept 2025 – May 2026",
         where: "West Lafayette, IN",
