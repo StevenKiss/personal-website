@@ -447,13 +447,14 @@ function BaseCamp() {
     <section id="basecamp" className="stop" data-stop="9" style={{ ["--accent" as string]: "#e7c77a" }} aria-labelledby="basecamp-h">
       <div className="wrap">
         <div className="panel wide reveal">
-          <div className="base-grid">
+          <div className="about">
             <div className="zone-head">
               <span className="mono-label accent">DAY 7 · MWEKA GATE · 5,381 FT · ABOUT ME</span>
               <h2 id="basecamp-h">Off the clock</h2>
               <div className="about-row">
                 <img className="portrait" {...pic("/images/portrait-longs-peak.webp", "150px")} alt="Steven Kiss smiling in hiking gear with Longs Peak behind him" loading="lazy" />
-                <p>I grew up in Colorado with a Hungarian dad who got me on skis before I could walk and on a mountain bike by third grade. The mountains taught me to break a big objective into pitches and keep moving. I bring that to ML work too: tight evaluation, honest baselines, one step at a time.</p>
+                <p>Hi, I'm Steven, and you just walked through my machine learning journey. A little more about me: I'm a born-and-raised Coloradan with a Hungarian dad who had me on skis before I could walk and on a mountain bike by third grade. I've always loved the mountains and the peace that comes from spending time outside in them.</p>
+                <p>A silly way to think about it: reaching the summit isn't really the goal. You get there by breaking the climb into small objectives, one camp at a time, and big ML projects work the same way. That's how I try to approach my work.</p>
               </div>
             </div>
             <div className="gear">
@@ -463,20 +464,25 @@ function BaseCamp() {
                 ))}
               </div>
               <div className="gear-panel" aria-live="polite">
-                {photo ? (
-                  <img key={photo.src} {...pic(photo.src, "(min-width: 1100px) 400px, 90vw")} alt={`Steven ${hobby.title.toLowerCase()}`} loading="lazy" style={{ objectPosition: photo.focus ?? "50% 50%" }} />
-                ) : (
-                  <div className="gear-nophoto" aria-hidden="true">{hobby.title}</div>
-                )}
-                {hobby.photos.length > 1 && (
-                  <div className="thumbs" role="group" aria-label={`${hobby.title} photos`}>
-                    {hobby.photos.map((p, i) => (
-                      <button key={p.src} className={`thumb${i === picIdx ? " on" : ""}`} aria-pressed={i === picIdx} aria-label={`Photo ${i + 1} of ${hobby.photos.length}`} onClick={() => setPicIdx(i)}>
-                        <img {...pic(p.src, "64px")} alt="" loading="lazy" style={{ objectPosition: p.focus ?? "50% 50%" }} />
-                      </button>
-                    ))}
-                  </div>
-                )}
+                <div className="gear-media">
+                  {photo ? (
+                    // the whole photo is always shown (never cropped); a blurred copy fills the frame behind it
+                    <div className="gear-frame" key={photo.src} style={{ backgroundImage: `url(${photo.src.replace(/\.webp$/, "-480.webp")})` }}>
+                      <img {...pic(photo.src, "(min-width: 1100px) 460px, 90vw")} alt={`Steven ${hobby.title.toLowerCase()}`} loading="lazy" />
+                    </div>
+                  ) : (
+                    <div className="gear-nophoto" aria-hidden="true">{hobby.title}</div>
+                  )}
+                  {hobby.photos.length > 1 && (
+                    <div className="thumbs" role="group" aria-label={`${hobby.title} photos`}>
+                      {hobby.photos.map((p, i) => (
+                        <button key={p.src} className={`thumb${i === picIdx ? " on" : ""}`} aria-pressed={i === picIdx} aria-label={`Photo ${i + 1} of ${hobby.photos.length}`} onClick={() => setPicIdx(i)}>
+                          <img {...pic(p.src, "64px")} alt="" loading="lazy" style={{ objectPosition: p.focus ?? "50% 30%" }} />
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
                 <div className="gear-text">
                   <h3>{hobby.title}</h3>
                   <p>{hobby.text}</p>
