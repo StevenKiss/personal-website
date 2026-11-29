@@ -176,19 +176,17 @@ main, .topbar, .altimeter { position: relative; z-index: 1; }
 }
 
 /* ---------------- heli drop résumé ---------------- */
-.resume { position: relative; z-index: 1; background: var(--paper); color: #1d1b17; padding: 64px 24px 96px; min-height: 100vh; }
-.resume a { color: #1d1b17; }
-.resume-inner { max-width: 880px; margin: 0 auto; display: flex; flex-direction: column; gap: 40px; }
-.resume h1 { font-weight: 900; font-size: clamp(40px, 6vw, 64px); line-height: 1; }
-.resume-sub { font-size: 18px; color: #4a4539; }
-.resume-links { display: flex; flex-wrap: wrap; gap: 10px 20px; font-size: 15px; }
-.resume section { display: flex; flex-direction: column; gap: 20px; }
-.resume h2 { font-size: 22px; border-bottom: 2px solid #1d1b17; padding-bottom: 8px; }
-.resume-item { display: flex; flex-direction: column; gap: 6px; }
-.resume-item ul { margin: 0; padding-left: 20px; color: #3a362d; font-size: 15px; }
-.resume-row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px; }
-.resume-row.tight { justify-content: flex-start; gap: 4px 12px; font-size: 15px; }
-.resume-row.tight span { color: #4a4539; }
+.resume { position: relative; z-index: 1; background: #e9e4d8; color: #1d1b17; padding: 48px 16px 96px; min-height: 100vh; }
+.resume-inner { max-width: 900px; margin: 0 auto; display: flex; flex-direction: column; gap: 28px; }
+.resume-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px; }
+.resume h1 { font-weight: 900; font-size: clamp(40px, 6vw, 60px); line-height: 1; }
+.resume-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.r-btn { display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border-radius: 999px; border: 1.5px solid #1d1b17; color: #1d1b17; text-decoration: none; font-weight: 600; font-size: 14px; transition: background .15s, color .15s; }
+.r-btn:hover { background: #1d1b17; color: #f6f3ec; }
+.r-btn.primary { background: #1d1b17; color: #f6f3ec; }
+.r-btn.primary:hover { background: #3a362d; }
+.resume-sheet { display: block; background: #fff; border-radius: 6px; box-shadow: 0 2px 4px rgba(0,0,0,0.08), 0 24px 60px rgba(40,30,10,0.22); overflow: hidden; }
+.resume-sheet img { width: 100%; height: auto; }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }

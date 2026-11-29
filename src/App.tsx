@@ -358,35 +358,27 @@ function Altimeter() {
 }
 
 /* ------------------------------- heli drop ------------------------------- */
+const RESUME_PDF = "/resume/Steven-Kiss-Resume.pdf";
+
 function Resume() {
-  const routes = ZONES.flatMap((z) => z.routes);
   return (
     <main id="resume" className="resume">
       <div className="resume-inner">
-        <div className="stack-10">
-          <span className="mono-label brown">HELI DROP · THE 60-SECOND VERSION · LAST UPDATED {UPDATED.toUpperCase()}</span>
-          <h1>Steven Kiss</h1>
-          <p className="resume-sub">BS/MS Computer Science, Purdue University · BS Dec 2026, MS Dec 2027 · GPA 3.91</p>
-          <div className="resume-links">
-            <a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a>
-            <a href={CONTACT.linkedin} target="_blank" rel="noreferrer">linkedin.com/in/steven-kiss</a>
-            <a href={CONTACT.github} target="_blank" rel="noreferrer">github.com/StevenKiss</a>
+        <div className="resume-bar">
+          <div className="stack-10">
+            <span className="mono-label brown">HELI DROP · LAST UPDATED {UPDATED.toUpperCase()}</span>
+            <h1>Résumé</h1>
+          </div>
+          <div className="resume-actions">
+            <a className="r-btn primary" href={RESUME_PDF} download>Download PDF</a>
+            <a className="r-btn" href={RESUME_PDF} target="_blank" rel="noreferrer">Open in new tab</a>
+            <a className="r-btn" href={`mailto:${CONTACT.email}`}>Email me</a>
           </div>
         </div>
-        <section>
-          <h2>Experience</h2>
-          {routes.map((r) => (
-            <div key={r.org} className="resume-item">
-              <div className="resume-row"><strong>{r.org} — {r.role}</strong><span className="mono-meta dark">{r.when} · {r.where}</span></div>
-              <ul>{r.pitches.map((p) => <li key={p}>{p}</li>)}</ul>
-            </div>
-          ))}
-        </section>
-        <section>
-          <h2>Projects &amp; papers</h2>
-          {CRAGS.map((c) => <div key={c.name} className="resume-row tight"><strong>{c.name}</strong><span>{c.desc}</span></div>)}
-          {PAPERS.map((p) => <div key={p.title} className="resume-row tight"><a href={p.href} target="_blank" rel="noreferrer"><strong>{p.title}</strong></a><span>{p.kind.toLowerCase()}</span></div>)}
-        </section>
+        <a className="resume-sheet" href={RESUME_PDF} target="_blank" rel="noreferrer">
+          <img src="/resume/resume.webp" width="1870" height="2420"
+            alt="Steven Kiss résumé: BS/MS Computer Science at Purdue; Ibotta ML intern; Kimberly-Clark data science intern; research at MI.N.DS, AI Forge and TMIC labs. Open the PDF for the full text." />
+        </a>
       </div>
     </main>
   );
