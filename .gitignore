@@ -29,3 +29,9 @@ pnpm-debug.log*
 Thumbs.db
 
 *.tsbuildinfo
+
+# Source 3D assets (large; derived web assets live in public/)
+context/*.glb
+context/*.gltf
+context/*.obj
+assets-src/

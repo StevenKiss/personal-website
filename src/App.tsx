@@ -88,8 +88,8 @@ export default function App() {
           }} />
           {notice && (
             <div className="toast" role="status">
-              <span>Switched to <b>Trek</b> graphics for smoother scrolling.</span>
-              <button onClick={() => setQuality("high")}>Use Summit anyway</button>
+              <span>Switched the 3D to <b>Lite</b> so scrolling stays smooth on this device.</span>
+              <button onClick={() => setQuality("high")}>Use Full anyway</button>
               <button aria-label="Dismiss" onClick={() => setNotice(false)}>✕</button>
             </div>
           )}
@@ -125,22 +125,25 @@ function SceneLayer({ quality, onSlow }: { quality: Quality; onSlow: () => void 
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const onMove = (e: PointerEvent) => scene?.setPointer((e.clientX / window.innerWidth) * 2 - 1, (e.clientY / window.innerHeight) * 2 - 1);
     const onStop: Listener = (s) => scene?.setStop(s);
-    import("./scene/MountainScene").then(({ MountainScene }) => {
-      if (cancelled) return;
-      try {
-        scene = new MountainScene(canvas, { mobile, reducedMotion, quality });
+    import("./scene/MountainScene")
+      .then(({ MountainScene }) => MountainScene.create(canvas, { mobile, reducedMotion, quality }))
+      .then((created) => {
+        if (cancelled) { created.dispose(); return; }
+        scene = created;
         scene.setStop(climb.s);
         scene.onFirstFrame = () => setState("ready");
         scene.onSlow = () => slowRef.current();
+        scene.onAltitude = (ft) => setAltitude(ft);
         climb.listeners.add(onStop);
         window.addEventListener("pointermove", onMove, { passive: true });
-      } catch { setState("fallback"); }
-    }).catch(() => setState("fallback"));
+      })
+      .catch(() => setState("fallback"));
     return () => {
       cancelled = true;
       climb.listeners.delete(onStop);
       window.removeEventListener("pointermove", onMove);
       scene?.dispose();
+      setAltitude(null);
     };
   }, [quality]);
   return (
@@ -176,9 +179,15 @@ function Header({ heli, onHeli, quality, onQuality }: { heli: boolean; onHeli: (
           </nav>
         )}
         {!heli && (
-          <div className="gfx" role="group" aria-label="Graphics quality">
-            <button aria-pressed={quality === "high"} onClick={() => onQuality("high")} title="Full 3D: forests, cloud shadows, snow">Summit</button>
-            <button aria-pressed={quality === "low"} onClick={() => onQuality("low")} title="Lighter 3D for older computers and phones">Trek</button>
+          <div className="gfx" role="group" aria-label="3D graphics quality" aria-describedby="gfx-help">
+            <span className="gfx-label" aria-hidden="true">3D</span>
+            <button aria-pressed={quality === "high"} onClick={() => onQuality("high")}>Full</button>
+            <button aria-pressed={quality === "low"} onClick={() => onQuality("low")}>Lite</button>
+            <div className="gfx-help" id="gfx-help" role="note">
+              <strong>3D graphics</strong>
+              <span><b>Full</b>: sharpest view, 14,000 trees, drifting cloud shadows and summit snow.</span>
+              <span><b>Lite</b>: lighter scene at 30 fps for older laptops and phones. Same journey, same content.</span>
+            </div>
           </div>
         )}
         <button className="heli" onClick={onHeli} aria-pressed={heli}>
@@ -413,6 +422,10 @@ function BaseCamp() {
         <div className="wrap foot-inner">
           <span className="mono-label muted">© {new Date().getFullYear()} Steven Kiss · <time dateTime={__BUILD_DATE__}>Last updated {UPDATED}</time></span>
           <a className="mono-label" href="#main">↑ Back to the trailhead</a>
+          <p className="credit">
+            Terrain &amp; satellite imagery: <a href="https://skfb.ly/6UsZJ" target="_blank" rel="noreferrer">“Mount Kilimanjaro, Tanzania, Africa 3D”</a> by Nate Loper,
+            licensed under <a href="http://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a>. Adapted into a height map with a procedural extension of the lower slopes.
+          </p>
         </div>
       </footer>
     </section>
@@ -420,13 +433,19 @@ function BaseCamp() {
 }
 
 /* ------------------------------- altimeter ------------------------------- */
+// The 3D scene reports the jeep's / hiker's real elevation; without WebGL we interpolate the camp elevations.
+const altitude = { ft: null as number | null, listeners: new Set<(ft: number | null) => void>() };
+function setAltitude(ft: number | null) { altitude.ft = ft; altitude.listeners.forEach((l) => l(ft)); }
+
 function Altimeter() {
   const [s, setS] = useState(climb.s);
+  const [live, setLive] = useState<number | null>(altitude.ft);
   useEffect(() => { const l: Listener = (v) => setS(v); climb.listeners.add(l); return () => { climb.listeners.delete(l); }; }, []);
+  useEffect(() => { const l = (v: number | null) => setLive(v); altitude.listeners.add(l); return () => { altitude.listeners.delete(l); }; }, []);
   const i = Math.min(Math.floor(s), STOP_ALT.length - 2), f = s - i;
-  const alt = STOP_ALT[i] + (STOP_ALT[i + 1] - STOP_ALT[i]) * f;
+  const alt = live ?? STOP_ALT[i] + (STOP_ALT[i + 1] - STOP_ALT[i]) * f;
   const name = STOP_NAME[Math.round(s)] ?? STOP_NAME[0];
-  const pct = ((alt - 5900) / (19341 - 5900)) * 100;
+  const pct = Math.max(0, Math.min(100, ((alt - 5381) / (19341 - 5381)) * 100));
   return (
     <div className="altimeter" aria-hidden="true">
       <div className="alt-track"><div className="alt-fill" style={{ height: `${pct}%` }} /><div className="alt-dot" style={{ bottom: `${pct}%` }} /></div>
