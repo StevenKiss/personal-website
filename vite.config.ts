@@ -5,4 +5,7 @@ import react from "@vitejs/plugin-react";
 export default defineConfig({
   plugins: [react()],
   base: "/",
+  build: { chunkSizeWarningLimit: 700 },
+  // Stamped at build time, so every deploy updates the "Last updated" date on the site.
+  define: { __BUILD_DATE__: JSON.stringify(new Date().toISOString()) },
 });

@@ -39,11 +39,11 @@ const RIDGES = [
   "M0 90 L0 46 L140 62 L290 34 L430 54 L570 28 L720 58 L860 40 L1000 66 L1140 36 L1290 54 L1440 42 L1440 90 Z",
 ];
 
-// Ordered summit → trailhead, matching the page top → bottom.
+// Ordered summit → trailhead (reverse-chronological); the climb renders them reversed.
 export const ZONES: Zone[] = [
   {
     id: "arctic",
-    camp: "CAMP 5",
+    camp: "CAMP 4",
     name: "Arctic Summit",
     alt: "16,500 – 19,341 FT",
     bg: "#16213a",
@@ -71,7 +71,7 @@ export const ZONES: Zone[] = [
   },
   {
     id: "alpine",
-    camp: "CAMP 4",
+    camp: "CAMP 3",
     name: "Alpine Desert",
     alt: "13,200 – 16,500 FT",
     bg: "#2a2422",
@@ -101,7 +101,7 @@ export const ZONES: Zone[] = [
   },
   {
     id: "moorland",
-    camp: "CAMP 3",
+    camp: "CAMP 2",
     name: "Heath & Moorland",
     alt: "9,200 – 13,200 FT",
     bg: "#272231",
@@ -147,7 +147,7 @@ export const ZONES: Zone[] = [
   },
   {
     id: "rainforest",
-    camp: "CAMP 2",
+    camp: "CAMP 1",
     name: "Rainforest",
     alt: "6,000 – 9,200 FT",
     bg: "#12261c",
