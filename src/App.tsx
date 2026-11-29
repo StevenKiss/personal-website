@@ -323,7 +323,7 @@ function SummitStop({ onHeli }: { onHeli: () => void }) {
         <div className="panel summit-panel reveal">
           <span className="sign">JAN 3, 2026 · 6:51 AM · UHURU PEAK · 19,341 FT</span>
           <h2 id="summit-h">Sunrise at the top. <span className="dim">For now.</span></h2>
-          <p className="lede">We left Barafu around midnight, walked the crater rim past Stella Point, and reached Uhuru at 6:51 am as the sun came up over Mawenzi. Every summit is a camp for the next one. I'm looking for a Summer 2027 ML or research internship in recommender systems, retrieval, knowledge graphs, or LLM fine-tuning.</p>
+          <p className="lede">We left Barafu around midnight, walked the crater rim past Stella Point, and reached Uhuru at 6:51 am as the sun came up over Mawenzi. Every summit is a camp for the next one. I'm looking for a Summer 2027 machine learning or research internship. My experience spans LLM fine-tuning, recommender systems, retrieval and RAG, knowledge graphs, and medical imaging.</p>
           <div className="cta-row">
             <a className="cta primary" href={`mailto:${CONTACT.email}`}>Email me</a>
             <a className="cta" href={CONTACT.linkedin} target="_blank" rel="noreferrer">LinkedIn</a>
