@@ -18,6 +18,7 @@ export interface Route {
   bolts: Bolt[];
   pitches: string[];
   rack: string[];
+  caseStudy?: string;
 }
 export interface Zone {
   id: string;
@@ -64,10 +65,10 @@ export const ZONES: Zone[] = [
         grade: "5.10b",
         bolts: [
           { n: "60%+", l: "overlap between discovered clusters and U.S. biomes" },
-          { n: "5", l: "clustering methods compared on U.S. sensor data" },
+          { n: "GMM", l: "best match to U.S. biomes of 5 methods compared" },
         ],
         pitches: [
-          "Analyzed continental U.S. weather, optics and laser sensor data with K-means, hierarchical clustering, DBSCAN, ST-DBSCAN and Gaussian mixture models.",
+          "Compared K-means, hierarchical clustering, DBSCAN, ST-DBSCAN and Gaussian mixture models on continental U.S. weather, optics and laser data; Gaussian mixture models mirrored U.S. biomes best.",
           "Built a temporal clustering algorithm that tracks monthly cluster evolution through a global cluster pool and a similarity threshold.",
           "Delivered recommendations on where optical and laser-driven devices perform best.",
         ],
@@ -125,7 +126,7 @@ export const ZONES: Zone[] = [
     blurb: "Climb high, sleep low: lunch at Lava Tower, then down under the Barranco Wall. Two research labs at once, and two first-place finishes.",
     routes: [
       {
-        org: "AI Forge — ChiPT",
+        org: "AI Forge — ChiPT", caseStudy: "/work/chipt/",
         role: "Undergraduate Researcher · Co-developer",
         when: "Sept 2025 – May 2026",
         where: "West Lafayette, IN",
@@ -143,7 +144,7 @@ export const ZONES: Zone[] = [
         rack: ["FastAPI", "Milvus", "Qwen3 Embeddings", "RAG"],
       },
       {
-        org: "TMIC Lab",
+        org: "TMIC Lab", caseStudy: "/work/tmic/",
         role: "Undergraduate Researcher",
         when: "Sept 2025 – May 2026",
         where: "West Lafayette, IN",
@@ -171,7 +172,7 @@ export const ZONES: Zone[] = [
     blurb: "Up the Barranco Wall, across Karanga, to the last camp before the summit. LLMs in production at Ibotta, now graduate research on how models build knowledge.",
     routes: [
       {
-        org: "Ibotta",
+        org: "Ibotta", caseStudy: "/work/ibotta/",
         role: "Machine Learning Intern",
         when: "May – Aug 2026",
         where: "Denver, CO",
@@ -340,11 +341,12 @@ export const COURSE_GROUPS: CourseGroup[] = [
   },
 ];
 
-export interface Hobby { id: string; title: string; text: string; spots: string[]; photo: string; focus?: string }
+export interface Hobby { id: string; title: string; text: string; spots: string[]; photos: { src: string; focus?: string }[] }
 export const HOBBIES: Hobby[] = [
-  { id: "travel", title: "Travel", photo: "/images/travel.webp", text: "With family in Hungary, I grew up exploring Central and Southeastern Europe, and Croatia is still a favorite. I watched the sunrise from the top of Mount Fuji, studied abroad in Taiwan, traveled solo in Hong Kong, and summited Kilimanjaro, the climb this site is built on. This summer I explored Portugal and hiked Madeira's ridgelines. Next up this winter: Denmark, Sweden and Norway, heading as far north as Tromsø and the Lofoten Islands to hike and, with luck, see the northern lights.", spots: ["Hungary", "Croatia", "Mt. Fuji", "Taiwan", "Kilimanjaro", "Madeira", "Up next: Tromsø & Lofoten"] },
-  { id: "skiing", title: "Skiing", photo: "/images/skiing.webp", text: "I've been skiing since before I could walk. Breckenridge is my go-to, and Horseshoe Bowl is still my favorite run: it was my first double black, and I skied it with my dad. Lately I'm learning to snowboard too.", spots: ["Breckenridge", "Horseshoe Bowl"] },
-  { id: "biking", title: "Mountain Biking", photo: "/images/biking.webp", text: "Biking has always been how my dad and I bond. We started on the backyard trails and moved on to road trips. Fruita is my favorite Colorado spot, and Captain Ahab's in Moab is my top ride.", spots: ["Fruita", "Moab", "Santa Fe"] },
-  { id: "gym", title: "Gym", photo: "/images/gym.webp", text: "It started with home equipment I bought in high school. Now it's the part of my week that keeps my head clear. Favorite day: back and biceps.", spots: ["Back & biceps"] },
-  { id: "climbing", title: "Rock Climbing", photo: "/images/climbing.webp", focus: "50% 6%", text: "I've been hooked since senior year of high school. I love outdoor lead and top rope most, and I boulder too. Shelf Road is my home crag and Poudre Canyon is a close second. I've also crack climbed at Indian Creek and spent a weekend at Red River Gorge with friends from Purdue.", spots: ["Shelf Road", "Poudre Canyon", "Indian Creek", "Red River Gorge"] },
+  { id: "travel", title: "Travel", photos: [{ src: "/images/madeira-ridge-jump.webp" }, { src: "/images/kilimanjaro-glacier-arms-up.webp" }, { src: "/images/madeira-coast-overlook.webp", focus: "50% 40%" }, { src: "/images/kilimanjaro-team-camp-sign.webp", focus: "50% 45%" }, { src: "/images/portrait-alpine-lake.webp", focus: "50% 30%" }, { src: "/images/travel.webp" }, { src: "/images/travel-2.webp" }], text: "With family in Hungary, I grew up exploring Central and Southeastern Europe, and Croatia is still a favorite. I watched the sunrise from the top of Mount Fuji, studied abroad in Taiwan, traveled solo in Hong Kong, and summited Kilimanjaro, the climb this site is built on. This summer I explored Portugal and hiked Madeira's ridgelines. Next up this winter: Denmark, Sweden and Norway, heading as far north as Tromsø and the Lofoten Islands to hike and, with luck, see the northern lights.", spots: ["Hungary", "Croatia", "Mt. Fuji", "Taiwan", "Kilimanjaro", "Madeira", "Up next: Tromsø & Lofoten"] },
+  { id: "skiing", title: "Skiing", photos: [{ src: "/images/skiing.webp" }], text: "I've been skiing since before I could walk. Breckenridge is my go-to, and Horseshoe Bowl is still my favorite run: it was my first double black, and I skied it with my dad. Lately I'm learning to snowboard too.", spots: ["Breckenridge", "Horseshoe Bowl"] },
+  { id: "biking", title: "Mountain Biking", photos: [{ src: "/images/biking.webp" }, { src: "/images/biking-2.webp" }], text: "Biking has always been how my dad and I bond. We started on the backyard trails and moved on to road trips. Fruita is my favorite Colorado spot, and Captain Ahab's in Moab is my top ride.", spots: ["Fruita", "Moab", "Santa Fe"] },
+  { id: "running", title: "Running", photos: [], text: "I've run two unofficial marathons and an unofficial ultramarathon up Pikes Peak, and I just set a half-marathon PR of 1:28, which felt awesome.", spots: ["Half marathon PR · 1:28", "2 marathons", "Pikes Peak ultra"] },
+  { id: "gym", title: "Gym", photos: [{ src: "/images/gym.webp" }, { src: "/images/gym-2.webp" }], text: "It started with home equipment I bought in high school. Now it's the part of my week that keeps my head clear. Favorite day: back and biceps.", spots: ["Back & biceps"] },
+  { id: "climbing", title: "Rock Climbing", photos: [{ src: "/images/climbing.webp", focus: "50% 6%" }, { src: "/images/climbing-2.webp" }, { src: "/images/climbing-3.webp" }], text: "I've been hooked since senior year of high school. I love outdoor lead and top rope most, and I boulder too. Shelf Road is my home crag and Poudre Canyon is a close second. I've also crack climbed at Indian Creek and spent a weekend at Red River Gorge with friends from Purdue.", spots: ["Shelf Road", "Poudre Canyon", "Indian Creek", "Red River Gorge"] },
 ];

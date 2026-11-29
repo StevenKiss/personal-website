@@ -293,6 +293,9 @@ export class MountainScene {
   onFirstFrame?: () => void;
   onSlow?: () => void;
   onAltitude?: (feet: number) => void;
+  /** Live position for the mini trail map: world x/z plus ascent/descent progress (0..1). */
+  onPosition?: (p: { x: number; z: number; asc: number; desc: number }) => void;
+  private lastPos = { x: 1e9, z: 1e9, asc: -1, desc: -1 };
 
   private constructor(canvas: HTMLCanvasElement, opts: SceneOpts, terrain: TerrainData, sat: THREE.Texture) {
     this.reduced = opts.reducedMotion; this.quality = opts.quality; this.mobile = opts.mobile;
@@ -335,6 +338,8 @@ export class MountainScene {
   }
 
   setStop(s: number) { this.stop = Math.max(0, Math.min(STOP_COUNT - 1, s)); }
+  /** Jump straight to a stop with no fly-through (used for rendered stills). */
+  jump(s: number) { this.setStop(s); this.sS = this.stop; this.camInit = false; }
   setPointer(x: number, y: number) { if (!this.reduced) this.pointer.set(x, y); }
 
   /* ================================================================ ground */
@@ -833,6 +838,11 @@ export class MountainScene {
     // live altimeter: the jeep's / hiker's real elevation
     const ft = Math.round(this.toM(actor.y) * 3.28084);
     if (ft !== this.lastAlt) { this.lastAlt = ft; this.onAltitude?.(ft); }
+    const u = this.terrainMat.uniforms, lp = this.lastPos;
+    if (Math.abs(actor.x - lp.x) + Math.abs(actor.z - lp.z) > 0.6 || Math.abs(u.uAsc.value - lp.asc) > 0.004 || Math.abs(u.uDesc.value - lp.desc) > 0.004) {
+      lp.x = actor.x; lp.z = actor.z; lp.asc = u.uAsc.value; lp.desc = u.uDesc.value;
+      this.onPosition?.({ ...lp });
+    }
 
     this.renderer.render(this.scene, this.camera);
     if (this.onFirstFrame) { const cb = this.onFirstFrame; this.onFirstFrame = undefined; cb(); }

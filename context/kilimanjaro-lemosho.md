@@ -4,9 +4,8 @@ Reference for the site's 3D climb and section copy. Steven summited Kilimanjaro
 via the **7-day Lemosho route** (operator: Altezza Travel). The site's camps,
 elevations and day-by-day story follow this itinerary.
 
-> Dates below come from the itinerary Steven shared (day headers ran
-> 30 Dec 2025 → 04 Jan 2026). Confirm exact dates with Steven before
-> printing them on the site.
+> **Steven reached Uhuru Peak at 6:51 am on January 3, 2026** (confirmed by Steven).
+> The itinerary's day headers ran 30 Dec 2025 → 04 Jan 2026.
 
 ## The route at a glance
 

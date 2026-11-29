@@ -61,7 +61,34 @@ function useReveal(dep: unknown) {
   }, [dep]);
 }
 
+/* ------------------------------------------------------------------ */
+/*  ?shot=<stop>[&og]: a single still of the scene (for the link-preview  */
+/*  card and case-study headers). Not linked from the site.             */
+/* ------------------------------------------------------------------ */
+const SHOT = new URLSearchParams(location.search);
+function ShotView({ stop, og }: { stop: number; og: boolean }) {
+  useEffect(() => { document.documentElement.classList.add("shot-mode"); }, []);
+  return (
+    <div className="site">
+      <SceneLayer quality="high" jumpTo={stop} onSlow={() => {}} />
+      {og && (
+        <div className="og-card">
+          <span className="sign">KILIMANJARO · LEMOSHO ROUTE · 19,341 FT</span>
+          <h1>Steven Kiss</h1>
+          <p>Machine learning engineer &amp; researcher</p>
+          <span className="og-url">steventkiss.com</span>
+        </div>
+      )}
+    </div>
+  );
+}
+
 export default function App() {
+  if (SHOT.has("shot")) return <ShotView stop={Number(SHOT.get("shot")) || 0} og={SHOT.has("og")} />;
+  return <Site />;
+}
+
+function Site() {
   const [heli, setHeli] = useState(false);
   const [quality, setQualityState] = useState<Quality>(initialQuality);
   const [notice, setNotice] = useState(false);
@@ -103,6 +130,7 @@ export default function App() {
             <BaseCamp />
           </main>
           <Altimeter />
+          <TrailMap />
         </>
       )}
     </div>
@@ -110,7 +138,7 @@ export default function App() {
 }
 
 /* ------------------------------- 3D layer ------------------------------- */
-function SceneLayer({ quality, onSlow }: { quality: Quality; onSlow: () => void }) {
+function SceneLayer({ quality, onSlow, jumpTo }: { quality: Quality; onSlow: () => void; jumpTo?: number }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [state, setState] = useState<"loading" | "ready" | "fallback">("loading");
   const slowRef = useRef(onSlow); slowRef.current = onSlow;
@@ -121,7 +149,8 @@ function SceneLayer({ quality, onSlow }: { quality: Quality; onSlow: () => void 
     if (!probe.getContext("webgl2")) { setState("fallback"); return; }
     let scene: import("./scene/MountainScene").MountainScene | undefined;
     let cancelled = false;
-    const mobile = window.matchMedia("(max-width: 760px), (pointer: coarse)").matches;
+    // stills hide the floating 3D labels (the same switch phones use)
+    const mobile = jumpTo !== undefined || window.matchMedia("(max-width: 760px), (pointer: coarse)").matches;
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const onMove = (e: PointerEvent) => scene?.setPointer((e.clientX / window.innerWidth) * 2 - 1, (e.clientY / window.innerHeight) * 2 - 1);
     const onStop: Listener = (s) => scene?.setStop(s);
@@ -130,11 +159,12 @@ function SceneLayer({ quality, onSlow }: { quality: Quality; onSlow: () => void 
       .then((created) => {
         if (cancelled) { created.dispose(); return; }
         scene = created;
-        scene.setStop(climb.s);
+        if (jumpTo !== undefined) scene.jump(jumpTo); else scene.setStop(climb.s);
         scene.onFirstFrame = () => setState("ready");
         scene.onSlow = () => slowRef.current();
         scene.onAltitude = (ft) => setAltitude(ft);
-        climb.listeners.add(onStop);
+        scene.onPosition = (pos) => setTrailPos(pos);
+        if (jumpTo === undefined) climb.listeners.add(onStop);
         window.addEventListener("pointermove", onMove, { passive: true });
       })
       .catch(() => setState("fallback"));
@@ -221,7 +251,7 @@ function Hero({ onHeli }: { onHeli: () => void }) {
             <button className="cta" onClick={onHeli}>Heli drop · Résumé</button>
             <a className="cta ghost" href="#summit">Get in touch</a>
           </div>
-          <p className="footnote">I summited Kilimanjaro on the 7-day Lemosho route. This site retraces it, camp by camp: one camp for each chapter of my career.</p>
+          <p className="footnote">I reached Uhuru Peak at 6:51 am on January 3, 2026, on the 7-day Lemosho route. This site retraces that climb camp by camp: one camp for each chapter of my career.</p>
         </div>
       </div>
       <a className="scroll-cue" href="#shira1" aria-label="Scroll to start the climb"><span /></a>
@@ -266,6 +296,7 @@ function RouteCard({ r }: { r: Route }) {
       </div>
       <ul className="pitches">{r.pitches.map((p) => <li key={p}>{p}</li>)}</ul>
       <div className="rack"><span className="mono-label muted">RACK</span>{r.rack.map((t) => <span key={t} className="chip">{t}</span>)}</div>
+      {r.caseStudy && <a className="case-link" href={r.caseStudy}>Read the case study <span aria-hidden="true">→</span></a>}
     </article>
   );
 }
@@ -276,9 +307,9 @@ function SummitStop({ onHeli }: { onHeli: () => void }) {
     <section id="summit" className="stop" data-stop="5" style={{ ["--accent" as string]: "#f2c46d" }} aria-labelledby="summit-h">
       <div className="wrap">
         <div className="panel summit-panel reveal">
-          <span className="sign">DAY 6 · UHURU PEAK · 19,341 FT · 5,895 M</span>
+          <span className="sign">JAN 3, 2026 · 6:51 AM · UHURU PEAK · 19,341 FT</span>
           <h2 id="summit-h">Sunrise at the top. <span className="dim">For now.</span></h2>
-          <p className="lede">We left Barafu around midnight, walked the crater rim past Stella Point, and reached Uhuru as the sun came up over Mawenzi. Every summit is a camp for the next one. I'm looking for a Summer 2027 ML or research internship in recommender systems, retrieval, knowledge graphs, or LLM fine-tuning.</p>
+          <p className="lede">We left Barafu around midnight, walked the crater rim past Stella Point, and reached Uhuru at 6:51 am as the sun came up over Mawenzi. Every summit is a camp for the next one. I'm looking for a Summer 2027 ML or research internship in recommender systems, retrieval, knowledge graphs, or LLM fine-tuning.</p>
           <div className="cta-row">
             <a className="cta primary" href={`mailto:${CONTACT.email}`}>Email me</a>
             <a className="cta" href={CONTACT.linkedin} target="_blank" rel="noreferrer">LinkedIn</a>
@@ -286,6 +317,10 @@ function SummitStop({ onHeli }: { onHeli: () => void }) {
             <button className="cta ghost" onClick={onHeli}>Heli drop · Résumé</button>
           </div>
           <p className="mono-label muted">{CONTACT.email}</p>
+          <div className="summit-photos">
+            <figure><img src="/images/kilimanjaro-summit-sunrise.webp" alt="Climbers on the final push to the summit as the sun rises over the clouds" loading="lazy" /><figcaption>Summit night, just before sunrise</figcaption></figure>
+            <figure><img src="/images/kilimanjaro-uhuru-sign.webp" alt="Steven at the Uhuru Peak summit sign" loading="lazy" style={{ objectPosition: "50% 70%" }} /><figcaption>Uhuru Peak, 6:51 am</figcaption></figure>
+          </div>
         </div>
       </div>
     </section>
@@ -389,7 +424,10 @@ function TrainingLog() {
 /* ------------------------------- base camp ------------------------------- */
 function BaseCamp() {
   const [sel, setSel] = useState(HOBBIES[0].id);
+  const [pic, setPic] = useState(0);
   const hobby = HOBBIES.find((h) => h.id === sel) ?? HOBBIES[0];
+  const photo = hobby.photos[Math.min(pic, hobby.photos.length - 1)];
+  const choose = (id: string) => { setSel(id); setPic(0); };
   return (
     <section id="basecamp" className="stop" data-stop="9" style={{ ["--accent" as string]: "#e7c77a" }} aria-labelledby="basecamp-h">
       <div className="wrap">
@@ -398,16 +436,30 @@ function BaseCamp() {
             <div className="zone-head">
               <span className="mono-label accent">DAY 7 · MWEKA GATE · 5,381 FT · ABOUT ME</span>
               <h2 id="basecamp-h">Off the clock</h2>
+              <img className="portrait" src="/images/portrait-longs-peak.webp" alt="Steven Kiss smiling in hiking gear with Longs Peak behind him" loading="lazy" width="1200" height="1600" />
               <p>I grew up in Colorado with a Hungarian dad who got me on skis before I could walk and on a mountain bike by third grade. The mountains taught me to break a big objective into pitches and keep moving. I bring that to ML work too: tight evaluation, honest baselines, one step at a time.</p>
             </div>
             <div className="gear">
               <div role="group" aria-label="Hobbies" className="gear-row">
                 {HOBBIES.map((h) => (
-                  <button key={h.id} className={`gear-btn${h.id === sel ? " on" : ""}`} aria-pressed={h.id === sel} onClick={() => setSel(h.id)}>{h.title}</button>
+                  <button key={h.id} className={`gear-btn${h.id === sel ? " on" : ""}`} aria-pressed={h.id === sel} onClick={() => choose(h.id)}>{h.title}</button>
                 ))}
               </div>
               <div className="gear-panel" aria-live="polite">
-                <img key={hobby.photo} src={hobby.photo} alt={`Steven ${hobby.title.toLowerCase()}`} loading="lazy" width="1400" height="1050" style={{ objectPosition: hobby.focus ?? "50% 50%" }} />
+                {photo ? (
+                  <img key={photo.src} src={photo.src} alt={`Steven ${hobby.title.toLowerCase()}`} loading="lazy" width="1400" height="1050" style={{ objectPosition: photo.focus ?? "50% 50%" }} />
+                ) : (
+                  <div className="gear-nophoto" aria-hidden="true">{hobby.title}</div>
+                )}
+                {hobby.photos.length > 1 && (
+                  <div className="thumbs" role="group" aria-label={`${hobby.title} photos`}>
+                    {hobby.photos.map((p, i) => (
+                      <button key={p.src} className={`thumb${i === pic ? " on" : ""}`} aria-pressed={i === pic} aria-label={`Photo ${i + 1} of ${hobby.photos.length}`} onClick={() => setPic(i)}>
+                        <img src={p.src} alt="" loading="lazy" style={{ objectPosition: p.focus ?? "50% 50%" }} />
+                      </button>
+                    ))}
+                  </div>
+                )}
                 <div className="gear-text">
                   <h3>{hobby.title}</h3>
                   <p>{hobby.text}</p>
@@ -480,3 +532,52 @@ function Resume() {
     </main>
   );
 }
+
+/* ------------------------------- mini trail map ------------------------------- */
+type TrailPos = { x: number; z: number; asc: number; desc: number };
+const trailPos = { v: null as TrailPos | null, listeners: new Set<(p: TrailPos | null) => void>() };
+function setTrailPos(p: TrailPos | null) { trailPos.v = p; trailPos.listeners.forEach((l) => l(p)); }
+
+interface RouteData { camps: { id: string; label: string; x: number; z: number }[]; road: [number, number][]; ascent: [number, number][]; descent: [number, number][] }
+// which page section each camp on the map jumps to
+const CAMP_SECTION: Record<string, string> = {
+  londorossi: "main", gate: "shira1", shira1: "shira1", shira2: "shira2", lava: "barranco", barranco: "barranco",
+  karanga: "barafu", barafu: "barafu", stella: "summit", uhuru: "summit", millennium: "crags", mweka: "basecamp",
+};
+
+function TrailMap() {
+  const [route, setRoute] = useState<RouteData | null>(null);
+  const [pos, setPos] = useState<TrailPos | null>(trailPos.v);
+  useEffect(() => { fetch(`${import.meta.env.BASE_URL}terrain/route.json`).then((r) => r.json()).then(setRoute).catch(() => {}); }, []);
+  useEffect(() => { const l = (p: TrailPos | null) => setPos(p); trailPos.listeners.add(l); return () => { trailPos.listeners.delete(l); }; }, []);
+  if (!route) return null;
+  const all = [...route.road, ...route.ascent, ...route.descent];
+  const pad = 14;
+  const x0 = Math.min(...all.map((p) => p[0])) - pad, x1 = Math.max(...all.map((p) => p[0])) + pad;
+  const z0 = Math.min(...all.map((p) => p[1])) - pad, z1 = Math.max(...all.map((p) => p[1])) + pad;
+  const line = (pts: [number, number][]) => pts.map((p, i) => `${i ? "L" : "M"}${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join("");
+  const go = (id: string) => { const el = document.getElementById(CAMP_SECTION[id] ?? "main"); el?.scrollIntoView({ behavior: "smooth", block: "center" }); };
+  const major = ["londorossi", "shira1", "shira2", "lava", "barranco", "karanga", "barafu", "uhuru", "millennium", "mweka"];
+  return (
+    <nav className="trailmap" aria-label="Trail map: jump to a camp">
+      <span className="trailmap-title">LEMOSHO ROUTE</span>
+      <svg viewBox={`${x0} ${z0} ${x1 - x0} ${z1 - z0}`} role="img" aria-label="Map of the route up Kilimanjaro">
+        <circle cx={0} cy={0} r={13} className="tm-crater" />
+        <path d={line(route.road)} className="tm-road" />
+        <path d={line(route.descent)} className="tm-todo" pathLength={1} />
+        <path d={line(route.descent)} className="tm-desc" pathLength={1} strokeDasharray={`${pos?.desc ?? 0} 1`} />
+        <path d={line(route.ascent)} className="tm-todo" pathLength={1} />
+        <path d={line(route.ascent)} className="tm-asc" pathLength={1} strokeDasharray={`${pos?.asc ?? 0} 1`} />
+        {route.camps.filter((c) => major.includes(c.id)).map((c) => (
+          <a key={c.id} href={`#${CAMP_SECTION[c.id]}`} onClick={(e) => { e.preventDefault(); go(c.id); }} aria-label={c.label}>
+            <title>{c.label}</title>
+            <circle cx={c.x} cy={c.z} r={11} className="tm-hit" />
+            <circle cx={c.x} cy={c.z} r={c.id === "uhuru" ? 5.5 : 4} className={`tm-camp${c.id === "uhuru" ? " summit" : ""}`} />
+          </a>
+        ))}
+        {pos && <circle cx={pos.x} cy={pos.z} r={6.5} className="tm-me" />}
+      </svg>
+    </nav>
+  );
+}
+
