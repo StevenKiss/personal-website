@@ -257,3 +257,8 @@ main, .topbar, .altimeter { position: relative; z-index: 1; }
   .zone-panel .pitches { font-size: 14px; gap: 4px; }
   .zone-panel .grade-chip { font-size: 16px; }
 }
+/* Phones: panels are full width, so leave a window of open scenery between stops to watch the jeep / hiker travel. */
+@media (max-width: 760px) {
+  .stop:not(.hero) { padding-top: 62vh; }
+  .stop:not(.hero) .panel { background: rgba(9,13,28,0.84); }
+}

@@ -18,7 +18,7 @@ rainforest.
 
 | Day | Leg | Elevation | Notes |
 |---|---|---|---|
-| 1 | Londorossi Gate → drive to **Morum Barrier Gate** | 3,500 m / 11,483 ft | Western entrance; first views of the Shira Plateau |
+| 1 | **Londorossi Gate** (~2,250 m / 7,380 ft), registration, then off-road drive to **Morum Barrier Gate** | 3,500 m / 11,483 ft | Western entrance; first views of the Shira Plateau |
 | 1 | → **Shira 1 Camp** | 3,610 m / 11,844 ft | 3.5 km, ~1.5 h. Easy first day to start acclimatizing |
 | 2 | → **Shira 2 Camp** | 3,850 m / 12,631 ft | 10 km, ~4 h. Optional **Cathedral Peak** (3,872 m / 12,703 ft). Best spot to see **Mount Meru**. Afternoon acclimatization hike toward Lava Tower (+200 m) |
 | 3 | → **Lava Tower** → **Barranco Camp** | 4,600 m / 15,091 ft → 3,900 m / 12,795 ft | 10 km, ~6 h. Lunch at Lava Tower, then down to Barranco: *climb high, sleep low*. View of the **Barranco Wall** |
@@ -41,7 +41,7 @@ rainforest is only walked on the way **down** (Millennium → Mweka).
 
 | Page stop | Camp / place | Career chapter |
 |---|---|---|
-| Hero | Morum Barrier Gate (11,483 ft) | Intro |
+| Hero | Londorossi Gate (7,380 ft); scrolling drives the jeep up to Morum Barrier Gate | Intro |
 | 1 | Shira 1 Camp (11,844 ft) | MITRE (2022) + NSIC (2025) |
 | 2 | Shira 2 Camp (12,631 ft), Mount Meru at sunset | Kimberly-Clark + Data Mine PM |
 | 3 | Lava Tower → Barranco Camp | AI Forge / ChiPT + TMIC |

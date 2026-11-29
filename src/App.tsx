@@ -10,8 +10,8 @@ const climb = { s: 0, listeners: new Set<Listener>() };
 const emit = (s: number) => { climb.s = s; climb.listeners.forEach((l) => l(s)); };
 
 // Real Lemosho elevations (feet) and place names for each page stop.
-const STOP_ALT = [11483, 11844, 12631, 12795, 15331, 19341, 12959, 9800, 7200, 5381];
-const STOP_NAME = ["Morum Barrier Gate", "Shira 1 Camp", "Shira 2 Camp", "Barranco Camp", "Barafu Camp", "Uhuru Peak", "Millennium Camp", "Mweka Trail", "Rainforest", "Mweka Gate"];
+const STOP_ALT = [7380, 11844, 12631, 12795, 15331, 19341, 12959, 9800, 7200, 5381];
+const STOP_NAME = ["Londorossi Gate", "Shira 1 Camp", "Shira 2 Camp", "Barranco Camp", "Barafu Camp", "Uhuru Peak", "Millennium Camp", "Mweka Trail", "Rainforest", "Mweka Gate"];
 const ASCENT: Zone[] = ZONES; // Shira 1 → Barafu
 
 type Quality = "high" | "low";
@@ -198,7 +198,7 @@ function Hero({ onHeli }: { onHeli: () => void }) {
     <section className="stop hero" data-stop="0" aria-labelledby="hero-h">
       <div className="wrap">
         <div className="hero-copy">
-          <span className="sign">MORUM BARRIER GATE · 11,483 FT · LEMOSHO ROUTE</span>
+          <span className="sign">LONDOROSSI GATE · 7,380 FT · LEMOSHO ROUTE</span>
           <h1 id="hero-h">Steven Kiss</h1>
           <p className="tagline">Machine learning engineer &amp; researcher</p>
           <p className="lede">I fine-tune LLMs into recommenders, build retrieval systems people actually use, and research how language models build knowledge. BS/MS Computer Science at Purdue.</p>
@@ -208,7 +208,7 @@ function Hero({ onHeli }: { onHeli: () => void }) {
             <li><a href="#barranco"><b>1st</b> BME Research Symposium</a></li>
           </ul>
           <div className="cta-row">
-            <a className="cta primary" href="#shira1">Start the climb <span aria-hidden="true">↓</span></a>
+            <a className="cta primary" href="#shira1">Start the drive <span aria-hidden="true">↓</span></a>
             <button className="cta" onClick={onHeli}>Heli drop · Résumé</button>
             <a className="cta ghost" href="#summit">Get in touch</a>
           </div>

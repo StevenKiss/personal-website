@@ -82,9 +82,11 @@ function profile(r: number) {
 function baseHeight(x: number, z: number): number {
   const r = Math.hypot(x, z), ang = Math.atan2(z, x);
   // Kibo massif + summit cone; the rim is highest on the south side (Uhuru).
-  let h = profile(r) + 1.0 * Math.sin(ang) * (1 - sstep(20, 45, r));
+  // The upper cone gets extra lift so Kibo towers over the Shira Plateau and the Saddle, as it does in person.
+  const kibo = (p: number) => p + 9 * sstep(38, 56, p);
+  let h = kibo(profile(r) + 1.0 * Math.sin(ang) * (1 - sstep(20, 45, r)));
   // Crater floor (Reusch crater ring and Ash Pit at the centre), then the rim lip.
-  const floor = 52.6 + 0.9 * Math.exp(-((r - 5) ** 2) / 3) - 1.8 * Math.exp(-(r * r) / 2.5);
+  const floor = kibo(55) - 2.6 + 0.9 * Math.exp(-((r - 5) ** 2) / 3) - 1.8 * Math.exp(-(r * r) / 2.5);
   const inCrater = 1 - sstep(KIBO_RIM_R - 2.5, KIBO_RIM_R + 0.5, r);
   h = h * (1 - inCrater) + Math.min(h, floor) * inCrater;
   h += 0.9 * Math.exp(-((r - KIBO_RIM_R) ** 2) / 2.5);
@@ -94,11 +96,13 @@ function baseHeight(x: number, z: number): number {
   // Mawenzi (5,148 m): steep, jagged, eroded.
   const r2 = Math.hypot(x - MAWENZI.x, z - MAWENZI.z);
   h = smax(h, 39 * Math.pow(Math.max(0, 1 - r2 / 46), 1.1) + ridged(x * 0.09, z * 0.09) * 11 * Math.max(0, 1 - r2 / 24), 5);
-  // Shira Plateau (~3,850 m): an old caldera floor with a raised western rim and an escarpment beyond.
+  // Shira Plateau (~3,500–3,850 m): a broad, gently tilted shoulder that rises toward Kibo,
+  // with a low western rim, then a long gradual descent through the forest to Londorossi Gate.
   const dxs = x - SHIRA.x, dzs = z - SHIRA.z, r3 = Math.hypot(dxs, dzs);
-  const plateau = 32 * (1 - sstep(62, 108, r3)) + 1.2 * (dxs > 0 ? sstep(0, 60, dxs) : 0)
-    + 3.2 * Math.exp(-((r3 - 64) ** 2) / 50) * sstep(0, 0.7, -dxs / Math.max(r3, 1))
-    + ridged(x * 0.05, z * 0.05) * 1.6 * (1 - sstep(55, 90, r3));
+  const tilt = 31 + 0.045 * Math.max(-70, Math.min(40, dxs));
+  const plateau = tilt * (1 - sstep(55, 165, r3))
+    + 1.4 * Math.exp(-((r3 - 62) ** 2) / 60) * sstep(0, 0.7, -dxs / Math.max(r3, 1)) * (1 - sstep(55, 165, r3))
+    + ridged(x * 0.05, z * 0.05) * 1.4 * (1 - sstep(50, 100, r3));
   h = smax(h, plateau, 6);
   // Lava Tower: a volcanic plug on Kibo's western slope (~4,600 m).
   const lt = Math.hypot(x - LAVA_TOWER.x, z - LAVA_TOWER.z);
@@ -127,6 +131,7 @@ export function heightAt(x: number, z: number): number { return baseHeight(x, z)
 /** Lemosho route waypoints: real elevations, positions at real distances and compass bearings from Kibo. */
 export interface Camp { id: string; label: string; ft: number; x: number; z: number; tents: number }
 export const CAMPS: Camp[] = [
+  { id: "londorossi", label: "LONDOROSSI GATE · 7,380 FT", ft: 7380, x: -246, z: 20, tents: 0 },
   { id: "gate", label: "MORUM BARRIER GATE · 11,483 FT", ft: 11483, x: -174, z: -8, tents: 0 },
   { id: "shira1", label: "SHIRA 1 CAMP · 11,844 FT", ft: 11844, x: -150, z: 6, tents: 9 },
   { id: "shira2", label: "SHIRA 2 CAMP · 12,631 FT", ft: 12631, x: -97, z: 10, tents: 10 },
@@ -140,5 +145,7 @@ export const CAMPS: Camp[] = [
   { id: "mweka", label: "MWEKA GATE · 5,381 FT", ft: 5381, x: 75, z: 180, tents: 0 },
 ];
 export const camp = (id: string) => CAMPS.find((c) => c.id === id)!;
-export const ASCENT = ["gate", "shira1", "shira2", "lava", "barranco", "karanga", "barafu", "stella", "uhuru"];
+/** The dirt road the jeep drives from Londorossi Gate up to the Morum Barrier drop-off (waypoints, x/z). */
+export const ROAD: [number, number][] = [[-246, 20], [-234, 9], [-220, 15], [-207, 3], [-193, 7], [-182, -3], [-174, -8]];
+export const ASCENT = ["gate","shira1", "shira2", "lava", "barranco", "karanga", "barafu", "stella", "uhuru"];
 export const DESCENT = ["uhuru", "stella", "barafu", "millennium", "mweka"];

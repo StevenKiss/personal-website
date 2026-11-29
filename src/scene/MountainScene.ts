@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { ASCENT, CAMPS, DESCENT, MAWENZI, MERU, RIM, VEX, camp, heightAt, noise } from "./terrain";
+import { ASCENT, CAMPS, DESCENT, MAWENZI, MERU, RIM, ROAD, VEX, camp, heightAt, noise } from "./terrain";
 
 export type Quality = "high" | "low";
 
@@ -18,23 +18,22 @@ const P: Record<string, Preset> = {
   blue:      { zenith: "#0d1537", horizon: "#46497a", sunDir: [-0.9, -0.02, 0.3], sun: "#9a96d8", sunI: 0.8, ambSky: "#5a6aa6", ambGround: "#1c1c2c", ambI: 0.8, fog: "#2e3463", fogD: 0.002, stars: 0.6, cloud: "#7a7cab", glow: 0.4 },
   night:     { zenith: "#050914", horizon: "#141c3e", sunDir: [0.3, 0.65, 0.5], sun: "#a3b2d4", sunI: 0.72, ambSky: "#323c62", ambGround: "#131624", ambI: 0.8, fog: "#121a3a", fogD: 0.0019, stars: 1, cloud: "#46507a", glow: 0 },
   sunrise:   { zenith: "#26386f", horizon: "#ff9c5c", sunDir: [0.72, 0.07, -0.7], sun: "#ffc68c", sunI: 1.3, ambSky: "#6e7cae", ambGround: "#3a2a24", ambI: 0.55, fog: "#d88f7c", fogD: 0.0017, stars: 0.05, cloud: "#ffd2b4", glow: 1.4 },
-  day:       { zenith: "#3c6eb0", horizon: "#cfe0ec", sunDir: [0.45, 0.65, 0.35], sun: "#fff1d8", sunI: 1.05, ambSky: "#8eaad0", ambGround: "#4a4030", ambI: 0.62, fog: "#b9cede", fogD: 0.0017, stars: 0, cloud: "#ffffff", glow: 0.3 },
-  golden:    { zenith: "#4a72a6", horizon: "#f2c18e", sunDir: [-0.6, 0.25, 0.5], sun: "#ffd9a8", sunI: 1.15, ambSky: "#90a6c8", ambGround: "#4a3a2a", ambI: 0.62, fog: "#d8bc9e", fogD: 0.0016, stars: 0, cloud: "#fff0dc", glow: 0.8 },
+  day:       { zenith: "#3c6eb0", horizon: "#cfe0ec", sunDir: [0.45, 0.65, 0.35], sun: "#fff1d8", sunI: 1.05, ambSky: "#8eaad0", ambGround: "#4a4030", ambI: 0.62, fog: "#b9cede", fogD: 0.0014, stars: 0, cloud: "#ffffff", glow: 0.3 },
+  golden:    { zenith: "#4a72a6", horizon: "#f2c18e", sunDir: [-0.6, 0.25, 0.5], sun: "#ffd9a8", sunI: 1.15, ambSky: "#90a6c8", ambGround: "#4a3a2a", ambI: 0.62, fog: "#d8bc9e", fogD: 0.0014, stars: 0, cloud: "#fff0dc", glow: 0.8 },
 };
 
-interface Stop { preset: string; accent: string; band: [number, number]; labels: string[]; asc: number; desc: number }
-// asc/desc = route progress; a string names a camp and is resolved to its arc-length fraction.
-const STOPS: (Omit<Stop, "asc" | "desc"> & { asc: number | string; desc: number | string })[] = [
-  { preset: "afternoon", accent: "#e7c77a", band: [-99, -98], labels: ["uhuru"], asc: 0, desc: 0 },
-  { preset: "afternoon", accent: "#93d6a4", band: [26, 33], labels: ["shira1"], asc: "shira1", desc: 0 },
-  { preset: "dusk", accent: "#cfb0e0", band: [26, 33], labels: ["shira2"], asc: "shira2", desc: 0 },
-  { preset: "blue", accent: "#e3ad72", band: [33, 46], labels: ["lava", "barranco"], asc: "barranco", desc: 0 },
-  { preset: "night", accent: "#a9d2f0", band: [40, 50], labels: ["karanga", "barafu"], asc: "barafu", desc: 0 },
-  { preset: "sunrise", accent: "#f2c46d", band: [50, 60], labels: ["uhuru", "stella"], asc: 1, desc: 0 },
-  { preset: "day", accent: "#f2a65a", band: [18, 30], labels: ["millennium"], asc: 1, desc: "millennium" },
-  { preset: "day", accent: "#e7c77a", band: [10, 22], labels: [], asc: 1, desc: 0.74 },
-  { preset: "day", accent: "#a9d2f0", band: [10, 22], labels: ["mweka"], asc: 1, desc: 0.93 },
-  { preset: "golden", accent: "#e7c77a", band: [-2, 10], labels: ["mweka", "uhuru"], asc: 1, desc: 1 },
+interface Stop { preset: string; accent: string; band: [number, number]; labels: string[] }
+const STOPS: Stop[] = [
+  { preset: "afternoon", accent: "#e7c77a", band: [-99, -98], labels: ["uhuru"] },          // 0 Londorossi Gate (jeep)
+  { preset: "afternoon", accent: "#93d6a4", band: [26, 33], labels: ["shira1"] },           // 1 Shira 1
+  { preset: "dusk", accent: "#cfb0e0", band: [26, 34], labels: ["shira2"] },                // 2 Shira 2 (Meru sunset)
+  { preset: "blue", accent: "#e3ad72", band: [33, 46], labels: ["lava", "barranco"] },      // 3 Lava Tower → Barranco
+  { preset: "night", accent: "#a9d2f0", band: [40, 50], labels: ["karanga", "barafu"] },    // 4 Barafu (summit night)
+  { preset: "sunrise", accent: "#f2c46d", band: [52, 70], labels: ["uhuru", "stella"] },    // 5 Uhuru at sunrise
+  { preset: "day", accent: "#f2a65a", band: [18, 34], labels: ["millennium", "uhuru"] },    // 6 descent: Millennium
+  { preset: "day", accent: "#e7c77a", band: [10, 22], labels: ["uhuru"] },                  // 7 Mweka trail
+  { preset: "day", accent: "#a9d2f0", band: [10, 22], labels: ["mweka"] },                  // 8 rainforest
+  { preset: "golden", accent: "#e7c77a", band: [-2, 10], labels: ["mweka", "uhuru"] },      // 9 Mweka Gate
 ];
 export const STOP_COUNT = STOPS.length;
 
@@ -45,7 +44,7 @@ float vnoise(vec2 p){ vec2 i=floor(p), f=fract(p); vec2 u=f*f*(3.0-2.0*f);
   return mix(mix(hash(i),hash(i+vec2(1,0)),u.x), mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),u.x), u.y); }
 float fbm(vec2 p){ float s=0.0, a=0.5; for(int i=0;i<5;i++){ s+=a*vnoise(p); p*=2.03; a*=0.5; } return s; }
 `;
-// Shared lighting: terrain, trees, rocks and tents all read the same uniforms, so they always agree.
+// Shared lighting: terrain, trees, rocks, tents, the jeep and the hiker all read the same uniforms.
 const GLSL_SHADE = /* glsl */ `
 uniform vec3 uSunDir, uSun, uAmbSky, uAmbGround, uFog;
 uniform float uFogD, uTime, uShadow;
@@ -87,8 +86,8 @@ void main(){
   col = mix(col, desert, smoothstep(34.0,36.5,h+j*1.5));
   col = mix(col, scree,  smoothstep(45.0,47.5,h+j*1.5));
   col = mix(col, vec3(0.27,0.25,0.24), smoothstep(0.42,0.7,slope));
-  float snow = smoothstep(47.5,51.0,h+nz*4.0) * smoothstep(0.4,0.18,slope);
-  snow = max(snow, smoothstep(0.6,0.68,vnoise(vW.xz*0.07)) * smoothstep(49.0,52.0,h));
+  float snow = smoothstep(53.0,57.0,h+nz*4.0) * smoothstep(0.45,0.2,slope);
+  snow = max(snow, smoothstep(0.58,0.66,vnoise(vW.xz*0.07)) * smoothstep(55.0,59.0,h));
   col = mix(col, vec3(0.93,0.95,0.99), clamp(snow,0.0,1.0));
   vec3 lit = shade(col, n, vW);
   float c = h / 2.5; float fw = fwidth(c);
@@ -99,19 +98,25 @@ void main(){
   gl_FragColor = vec4(fogged(lit, vW), 1.0);
 }`;
 
+// Works for instanced vegetation/tents and for plain meshes (jeep, hiker) alike.
 const INST_VERT = /* glsl */ `
-uniform float uTime, uSway;
+uniform float uTime, uSway; uniform vec3 uColor;
 varying vec3 vN; varying vec3 vW; varying vec3 vC;
 void main(){
-  vec4 w = modelMatrix * instanceMatrix * vec4(position,1.0);
+#ifdef USE_INSTANCING
+  mat4 im = instanceMatrix;
+#else
+  mat4 im = mat4(1.0);
+#endif
+  vec4 w = modelMatrix * im * vec4(position,1.0);
   float s = uSway * max(position.y, 0.0);
   w.x += sin(uTime*1.3 + w.z*0.15) * s; w.z += cos(uTime*1.1 + w.x*0.15) * s * 0.6;
   vW = w.xyz;
-  vN = normalize(mat3(modelMatrix) * mat3(instanceMatrix) * normal);
+  vN = normalize(mat3(modelMatrix) * mat3(im) * normal);
 #ifdef USE_INSTANCING_COLOR
-  vC = instanceColor;
+  vC = instanceColor * uColor;
 #else
-  vC = vec3(1.0);
+  vC = uColor;
 #endif
   gl_Position = projectionMatrix * viewMatrix * w;
 }`;
@@ -149,10 +154,10 @@ void main(){
 
 const ROUTE_VERT = /* glsl */ `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.0); }`;
 const ROUTE_FRAG = /* glsl */ `
-uniform float uProgress, uTime, uDim; uniform vec3 uDone, uTodo; varying vec2 vUv;
+uniform float uProgress, uTime, uDim, uDash; uniform vec3 uDone, uTodo; varying vec2 vUv;
 void main(){ float done = step(vUv.x, uProgress);
-  float dash = step(0.5, fract(vUv.x*140.0 - uTime*0.6));
-  float head = exp(-pow((vUv.x-uProgress)*90.0, 2.0)) * step(0.001, uProgress) * step(uProgress, 0.999);
+  float dash = mix(1.0, step(0.5, fract(vUv.x*140.0 - uTime*0.6)), uDash);
+  float head = exp(-pow((vUv.x-uProgress)*90.0, 2.0)) * step(0.001, uProgress) * step(uProgress, 0.999) * uDash;
   vec3 col = mix(uTodo, uDone, done) + vec3(1.0,0.9,0.6)*head*1.5;
   float a = (mix(0.45*dash, 1.0, done) + head) * uDim;
   gl_FragColor = vec4(col, clamp(a,0.0,1.0)); }`;
@@ -175,21 +180,56 @@ void main(){ float d = length(gl_PointCoord - 0.5); if (d > 0.5) discard; gl_Fra
 
 /* ------------------------------------------------------------------ */
 const v3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
+const UP = v3(0, 1, 0);
 const col = (h: string) => new THREE.Color(h);
 const ease = (t: number) => t * t * (3 - 2 * t);
+const sstep = (e0: number, e1: number, x: number) => ease(Math.min(1, Math.max(0, (x - e0) / (e1 - e0))));
+const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 function mulberry32(a: number) { return () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+/** Piecewise-linear lookup through (xs → ys). */
+function table(xs: number[], ys: number[], x: number) {
+  if (x <= xs[0]) return ys[0];
+  for (let i = 0; i < xs.length - 1; i++) if (x <= xs[i + 1]) return lerp(ys[i], ys[i + 1], (x - xs[i]) / (xs[i + 1] - xs[i]));
+  return ys[ys.length - 1];
+}
 
-interface Key { pos: THREE.Vector3; target: THREE.Vector3 }
+/** A ground-hugging polyline with cumulative lengths, sampled by distance. */
+class Path {
+  lens: number[] = [0];
+  constructor(public pts: THREE.Vector3[]) { for (let i = 1; i < pts.length; i++) this.lens.push(this.lens[i - 1] + pts[i].distanceTo(pts[i - 1])); }
+  get length() { return this.lens[this.lens.length - 1]; }
+  at(d: number, out = v3()) {
+    d = Math.max(0, Math.min(this.length, d));
+    let lo = 0, hi = this.lens.length - 1;
+    while (hi - lo > 1) { const m = (lo + hi) >> 1; if (this.lens[m] < d) lo = m; else hi = m; }
+    const t = (d - this.lens[lo]) / Math.max(1e-6, this.lens[hi] - this.lens[lo]);
+    return out.copy(this.pts[lo]).lerp(this.pts[hi], t);
+  }
+  /** Horizontal heading, averaged over a short stretch so the camera doesn't twitch on switchbacks. */
+  heading(d: number) {
+    const a = this.at(d - 3), b = this.at(d + 9);
+    const h = b.sub(a); h.y = 0;
+    return h.lengthSq() > 1e-6 ? h.normalize() : v3(1, 0, 0);
+  }
+  nearest(x: number, z: number) {
+    let best = 0, bd = Infinity;
+    this.pts.forEach((p, k) => { const dd = (p.x - x) ** 2 + (p.z - z) ** 2; if (dd < bd) { bd = dd; best = k; } });
+    return this.lens[best];
+  }
+}
+
+interface Pose { pos: THREE.Vector3; target: THREE.Vector3 }
 
 export class MountainScene {
   private renderer: THREE.WebGLRenderer;
   private scene = new THREE.Scene();
-  private camera = new THREE.PerspectiveCamera(48, 1, 0.5, 3000);
+  private camera = new THREE.PerspectiveCamera(50, 1, 0.3, 3000);
   private clock = new THREE.Clock();
   private U = {
     uSunDir: { value: v3() }, uSun: { value: col("#fff") }, uAmbSky: { value: col("#fff") }, uAmbGround: { value: col("#000") },
     uFog: { value: col("#000") }, uFogD: { value: 0.002 }, uTime: { value: 0 }, uShadow: { value: 0 },
   };
+  private defines: Record<string, string>;
   private terrainMat!: THREE.ShaderMaterial;
   private skyMat!: THREE.ShaderMaterial;
   private sky!: THREE.Mesh;
@@ -201,12 +241,18 @@ export class MountainScene {
   private particles?: THREE.ShaderMaterial;
   private glows: THREE.Sprite[] = [];
   private labels = new Map<string, THREE.Sprite>();
-  private keys: Key[] = [];
-  private stops: Stop[] = [];
-  private stop = 0;
+  private trailCells = new Set<string>();
+  // the journey: jeep on the road, then the hiker on the Lemosho trail; then down the Mweka route
+  private road!: Path; private journey!: Path; private descent!: Path;
+  private stopDist: number[] = []; private descStops: number[] = [];
+  private jeep!: THREE.Group; private wheels: THREE.Object3D[] = [];
+  private hiker!: THREE.Group; private legs: THREE.Object3D[] = []; private arms: THREE.Object3D[] = [];
+  private headlamp!: THREE.Sprite;
+  private walk = { phase: 0, amp: 0, lastD: 0 };
+  private keys: Pose[] = [];
+  private stop = 0; private sS = 0;
   private pointer = new THREE.Vector2();
   private pointerS = new THREE.Vector2();
-  private camPos = v3(); private camTarget = v3();
   private raf = 0;
   private running = false;
   private disposed = false;
@@ -224,24 +270,18 @@ export class MountainScene {
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: hi ? "high-performance" : "low-power" });
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, hi ? (opts.mobile ? 1.5 : 1.75) : 1));
     this.renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
-    const defines: Record<string, string> = hi ? { CLOUD_SHADOWS: "" } : {};
+    this.defines = hi ? { CLOUD_SHADOWS: "" } : {};
 
-    this.buildTerrain(hi ? 300 : 150, defines);
+    this.buildTerrain(hi ? 300 : 150);
     this.buildSky();
     this.buildClouds(hi ? 2 : 1);
-    const { ascFrac, descFrac, pts } = this.buildRoutes();
-    this.buildVegetation(hi, defines);
-    this.buildTents(defines);
+    this.buildRoutes();
+    this.buildVegetation(hi);
+    this.buildTents();
     this.buildCampMarkers(opts.mobile);
+    this.buildActors();
     if (hi && !this.reduced) this.buildParticles();
-
-    this.stops = STOPS.map((s) => ({
-      ...s,
-      asc: typeof s.asc === "string" ? ascFrac(s.asc) : s.asc,
-      desc: typeof s.desc === "string" ? descFrac(s.desc) : s.desc,
-    }));
-    this.keys = this.buildKeys(pts);
-    this.camPos.copy(this.keys[0].pos); this.camTarget.copy(this.keys[0].target);
+    this.keys = this.buildKeys();
 
     this.resize();
     window.addEventListener("resize", this.resize);
@@ -253,8 +293,15 @@ export class MountainScene {
   setStop(s: number) { this.stop = Math.max(0, Math.min(STOP_COUNT - 1, s)); }
   setPointer(x: number, y: number) { if (!this.reduced) this.pointer.set(x, y); }
 
+  private litMat(hex: string, extra: Record<string, THREE.IUniform> = {}) {
+    return new THREE.ShaderMaterial({
+      vertexShader: INST_VERT, fragmentShader: INST_FRAG, defines: this.defines,
+      uniforms: { ...this.U, uSway: { value: 0 }, uGlow: { value: 0 }, uGlowColor: { value: col("#000") }, uColor: { value: col(hex) }, ...extra },
+    });
+  }
+
   /* ---------------- builders ---------------- */
-  private buildTerrain(seg: number, defines: Record<string, string>) {
+  private buildTerrain(seg: number) {
     const size = 1100;
     const geo = new THREE.PlaneGeometry(size, size, seg, seg);
     geo.rotateX(-Math.PI / 2);
@@ -263,7 +310,7 @@ export class MountainScene {
     for (let i = 0; i < pos.count; i++) { const h = heightAt(pos.getX(i), pos.getZ(i)); pos.setY(i, h); this.heights[i] = h; }
     geo.computeVertexNormals();
     this.terrainMat = new THREE.ShaderMaterial({
-      vertexShader: TERRAIN_VERT, fragmentShader: TERRAIN_FRAG, defines,
+      vertexShader: TERRAIN_VERT, fragmentShader: TERRAIN_FRAG, defines: this.defines,
       uniforms: { ...this.U, uAccent: { value: col("#fff") }, uBandMin: { value: 0 }, uBandMax: { value: 10 } },
     });
     this.scene.add(new THREE.Mesh(geo, this.terrainMat));
@@ -300,7 +347,7 @@ export class MountainScene {
   }
 
   private buildClouds(layers: number) {
-    // The lower belt hangs over the rainforest; Lemosho starts above it, so the plateau looks out over a sea of cloud.
+    // The lower belt hangs over the rainforest; the jeep drives up through it onto the plateau.
     [[17 * VEX, 0.0045, 0.62], [25 * VEX, 0.0035, 0.42]].slice(0, layers).forEach(([y, scale, op]) => {
       const m = new THREE.ShaderMaterial({
         vertexShader: CLOUD_VERT, fragmentShader: CLOUD_FRAG, transparent: true, depthWrite: false, side: THREE.DoubleSide,
@@ -312,46 +359,64 @@ export class MountainScene {
     });
   }
 
-  private hug(ids: string[]) {
-    const ctrl = ids.map((id) => { const c = camp(id); return v3(c.x, heightAt(c.x, c.z) + 1, c.z); });
-    const rough = new THREE.CatmullRomCurve3(ctrl, false, "centripetal");
-    const pts = rough.getSpacedPoints(500).map((p) => v3(p.x, heightAt(p.x, p.z) + 0.8, p.z));
-    const frac = (id: string) => {
-      const c = camp(id); let best = 0, bd = Infinity;
-      pts.forEach((p, k) => { const d = (p.x - c.x) ** 2 + (p.z - c.z) ** 2; if (d < bd) { bd = d; best = k; } });
-      return best / (pts.length - 1);
-    };
-    return { curve: new THREE.CatmullRomCurve3(pts), pts, frac };
+  /** Smooth path through x/z waypoints, resampled and dropped onto the ground. */
+  private groundPath(xz: [number, number][], samples: number) {
+    const rough = new THREE.CatmullRomCurve3(xz.map(([x, z]) => v3(x, 0, z)), false, "centripetal");
+    return rough.getSpacedPoints(samples).map((p) => v3(p.x, heightAt(p.x, p.z), p.z));
   }
 
   private buildRoutes() {
-    const mk = (done: string, todo: string, dim: number) => new THREE.ShaderMaterial({
+    const xzOf = (ids: string[]) => ids.map((id) => { const c = camp(id); return [c.x, c.z] as [number, number]; });
+    const roadPts = this.groundPath(ROAD, 160);
+    const ascPts = this.groundPath(xzOf(ASCENT), 520);
+    const descPts = this.groundPath(xzOf(DESCENT), 420);
+    this.road = new Path(roadPts);
+    this.journey = new Path([...roadPts, ...ascPts.slice(1)]);
+    this.descent = new Path(descPts);
+    [roadPts, ascPts, descPts].forEach((pts) => pts.forEach((p) => {
+      const cx = Math.floor(p.x / 4), cz = Math.floor(p.z / 4);
+      for (let i = -2; i <= 2; i++) for (let j = -2; j <= 2; j++) this.trailCells.add(`${cx + i},${cz + j}`);
+    }));
+
+    // scroll stop → distance along the journey
+    const R = this.road.length, J = this.journey;
+    const jd = (id: string) => { const c = camp(id); return R + new Path(ascPts).nearest(c.x, c.z); };
+    // s: 0 = Londorossi (jeep) · 0.55 = Morum Barrier Gate · 1..4 = camps · 5 = Uhuru
+    this.stopDist = [0, R, jd("shira1"), jd("shira2"), jd("barranco"), jd("barafu"), J.length];
+    const D = this.descent;
+    this.descStops = [0, D.nearest(camp("millennium").x, camp("millennium").z), D.length * 0.74, D.length * 0.93, D.length];
+
+    const mk = (done: string, todo: string, dim: number, dash = 1) => new THREE.ShaderMaterial({
       vertexShader: ROUTE_VERT, fragmentShader: ROUTE_FRAG, transparent: true, depthWrite: false,
-      uniforms: { uProgress: { value: 0 }, uTime: { value: 0 }, uDim: { value: dim }, uDone: { value: col(done) }, uTodo: { value: col(todo) } },
+      uniforms: { uProgress: { value: 0 }, uTime: { value: 0 }, uDim: { value: dim }, uDash: { value: dash }, uDone: { value: col(done) }, uTodo: { value: col(todo) } },
     });
-    const asc = this.hug(ASCENT), desc = this.hug(DESCENT);
+    const lift = (pts: THREE.Vector3[], y: number) => new THREE.CatmullRomCurve3(pts.map((p) => p.clone().add(v3(0, y, 0))));
     this.ascentMat = mk("#f2c46d", "#f3efe6", 1);
     this.descentMat = mk("#a9d2f0", "#f3efe6", 0.8);
-    this.scene.add(new THREE.Mesh(new THREE.TubeGeometry(asc.curve, 700, 0.26, 6, false), this.ascentMat));
-    this.scene.add(new THREE.Mesh(new THREE.TubeGeometry(desc.curve, 500, 0.22, 6, false), this.descentMat));
-    return { ascFrac: asc.frac, descFrac: desc.frac, pts: { asc: asc.pts, desc: desc.pts } };
+    const roadMat = mk("#8a6a48", "#8a6a48", 0.95, 0); roadMat.uniforms.uProgress.value = 1;
+    this.scene.add(new THREE.Mesh(new THREE.TubeGeometry(lift(roadPts, 0.25), 300, 0.55, 5, false), roadMat));
+    this.scene.add(new THREE.Mesh(new THREE.TubeGeometry(lift(ascPts, 0.6), 800, 0.22, 6, false), this.ascentMat));
+    this.scene.add(new THREE.Mesh(new THREE.TubeGeometry(lift(descPts, 0.6), 600, 0.2, 6, false), this.descentMat));
   }
 
-  private buildVegetation(hi: boolean, defines: Record<string, string>) {
+  private buildVegetation(hi: boolean) {
     const rnd = mulberry32(42);
     const caps = hi ? { tree: 9000, shrub: 3600, rock: 1800, farm: 1400 } : { tree: 2400, shrub: 900, rock: 500, farm: 350 };
     type Inst = { x: number; y: number; z: number; s: number; r: number; c: THREE.Color };
     const sets: Record<keyof typeof caps, Inst[]> = { tree: [], shrub: [], rock: [], farm: [] };
     const nearCamp = (x: number, z: number) => CAMPS.some((c) => (c.x - x) ** 2 + (c.z - z) ** 2 < 49);
+    const onTrail = (x: number, z: number) => this.trailCells.has(`${Math.floor(x / 4)},${Math.floor(z / 4)}`);
     const tmp = new THREE.Color();
-    for (let k = 0; k < 260000; k++) {
-      const a = rnd() * Math.PI * 2, rr = Math.sqrt(rnd()) * 245;
+    for (let k = 0; k < 280000; k++) {
+      const a = rnd() * Math.PI * 2, rr = Math.sqrt(rnd()) * 270;
       const x = Math.cos(a) * rr, z = Math.sin(a) * rr;
       const h = this.gridHeight(x, z);
       const slope = Math.hypot(this.gridHeight(x + 1.5, z) - h, this.gridHeight(x, z + 1.5) - h) / 1.5;
       if (slope > 0.9 * VEX || nearCamp(x, z)) continue;
       const hb = h / VEX + (noise(x * 0.08, z * 0.08) - 0.5) * 3;
       const p = rnd();
+      // keep a clear corridor along the road and trail so the follow camera can see the hiker
+      if (onTrail(x, z)) continue;
       if (hb > 10.5 && hb < 22 && p < 0.9 && sets.tree.length < caps.tree) {
         tmp.setHSL(0.27 + rnd() * 0.1, 0.45 + rnd() * 0.2, 0.1 + rnd() * 0.1);
         sets.tree.push({ x, y: h - 0.2, z, s: 0.7 + rnd() * 0.8, r: rnd() * 6.28, c: tmp.clone() });
@@ -369,11 +434,11 @@ export class MountainScene {
     const facet = (g: THREE.BufferGeometry) => { const n = g.toNonIndexed(); n.computeVertexNormals(); return n; };
     const add = (list: Inst[], geo: THREE.BufferGeometry, sway: number) => {
       if (!list.length) return;
-      const mat = new THREE.ShaderMaterial({ vertexShader: INST_VERT, fragmentShader: INST_FRAG, defines, uniforms: { ...this.U, uSway: { value: this.reduced ? 0 : sway }, uGlow: { value: 0 }, uGlowColor: { value: col("#000") } } });
+      const mat = this.litMat("#ffffff", { uSway: { value: this.reduced ? 0 : sway } });
       const mesh = new THREE.InstancedMesh(geo, mat, list.length);
       const m = new THREE.Matrix4(), q = new THREE.Quaternion(), s = v3();
       list.forEach((it, i) => {
-        q.setFromAxisAngle(v3(0, 1, 0), it.r); s.set(it.s, it.s * (0.85 + (i % 7) * 0.05), it.s);
+        q.setFromAxisAngle(UP, it.r); s.set(it.s, it.s * (0.85 + (i % 7) * 0.05), it.s);
         m.compose(v3(it.x, it.y, it.z), q, s); mesh.setMatrixAt(i, m); mesh.setColorAt(i, it.c);
       });
       mesh.frustumCulled = false;
@@ -385,21 +450,26 @@ export class MountainScene {
     add(sets.farm, facet(new THREE.IcosahedronGeometry(1.4, 0).scale(1, 0.8, 1).translate(0, 1, 0)), 0.02);
   }
 
-  private buildTents(defines: Record<string, string>) {
+  private buildTents() {
     const rnd = mulberry32(7);
     const colors = ["#f2c14e", "#e8783a", "#3f8f5a", "#3a6ea5", "#d9d2c0"].map(col);
     const list: { x: number; z: number; r: number; c: THREE.Color; s: number }[] = [];
     CAMPS.forEach((c) => {
-      for (let i = 0; i < c.tents; i++) {
-        const a = rnd() * 6.28, d = 2.2 + rnd() * 3.6;
-        list.push({ x: c.x + Math.cos(a) * d, z: c.z + Math.sin(a) * d, r: rnd() * 6.28, c: colors[Math.floor(rnd() * colors.length)], s: 0.8 + rnd() * 0.4 });
+      for (let i = 0, tries = 0; i < c.tents && tries < 200; tries++) {
+        const a = rnd() * 6.28, d = 2.6 + rnd() * 5;
+        const tx = c.x + Math.cos(a) * d, tz = c.z + Math.sin(a) * d;
+        // pitch tents beside the trail, never on it (the follow camera walks this line)
+        const clear = [this.journey, this.descent].every((p) => p.pts.every((q) => (q.x - tx) ** 2 + (q.z - tz) ** 2 > 12));
+        if (!clear) continue;
+        i++;
+        list.push({ x: tx, z: tz, r: rnd() * 6.28, c: colors[Math.floor(rnd() * colors.length)], s: 1.0 + rnd() * 0.4 });
       }
     });
     const g = new THREE.ConeGeometry(0.85, 1.05, 4).translate(0, 0.5, 0).toNonIndexed(); g.computeVertexNormals();
-    this.tentMat = new THREE.ShaderMaterial({ vertexShader: INST_VERT, fragmentShader: INST_FRAG, defines, uniforms: { ...this.U, uSway: { value: 0 }, uGlow: { value: 0 }, uGlowColor: { value: col("#ffb35c") } } });
+    this.tentMat = this.litMat("#ffffff", { uGlowColor: { value: col("#ffb35c") } });
     const mesh = new THREE.InstancedMesh(g, this.tentMat, list.length);
     const m = new THREE.Matrix4(), q = new THREE.Quaternion();
-    list.forEach((t, i) => { q.setFromAxisAngle(v3(0, 1, 0), t.r); m.compose(v3(t.x, heightAt(t.x, t.z) - 0.05, t.z), q, v3(t.s, t.s, t.s * 1.3)); mesh.setMatrixAt(i, m); mesh.setColorAt(i, t.c); });
+    list.forEach((t, i) => { q.setFromAxisAngle(UP, t.r); m.compose(v3(t.x, heightAt(t.x, t.z) - 0.05, t.z), q, v3(t.s, t.s, t.s * 1.3)); mesh.setMatrixAt(i, m); mesh.setColorAt(i, t.c); });
     mesh.frustumCulled = false;
     this.scene.add(mesh);
   }
@@ -423,6 +493,50 @@ export class MountainScene {
     });
   }
 
+  /** A low-poly safari jeep and a hiker with a pack, poles-less arms swinging, and a headlamp for summit night. */
+  private buildActors() {
+    const box = (w: number, h: number, d: number) => { const g = new THREE.BoxGeometry(w, h, d).toNonIndexed(); g.computeVertexNormals(); return g; };
+    // jeep (+z is forward)
+    const jeep = new THREE.Group();
+    const khaki = this.litMat("#8a9150"), dark = this.litMat("#1d2530"), tire = this.litMat("#202020"), rack = this.litMat("#3b3b36");
+    const body = new THREE.Mesh(box(1.25, 0.6, 2.5), khaki); body.position.y = 0.72;
+    const cabin = new THREE.Mesh(box(1.18, 0.55, 1.35), khaki); cabin.position.set(0, 1.28, -0.35);
+    const glass = new THREE.Mesh(box(1.2, 0.36, 1.37), dark); glass.position.set(0, 1.32, -0.35);
+    const roof = new THREE.Mesh(box(1.25, 0.08, 1.5), rack); roof.position.set(0, 1.6, -0.35);
+    const spare = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 0.18, 10).rotateX(Math.PI / 2), tire); spare.position.set(0, 0.9, -1.36);
+    jeep.add(body, cabin, glass, roof, spare);
+    [[0.62, 0.85], [-0.62, 0.85], [0.62, -0.8], [-0.62, -0.8]].forEach(([x, z]) => {
+      const w = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.34, 0.24, 10).rotateZ(Math.PI / 2), tire);
+      w.position.set(x, 0.34, z); this.wheels.push(w); jeep.add(w);
+    });
+    jeep.scale.setScalar(1.5);
+    this.jeep = jeep; this.scene.add(jeep);
+
+    // hiker (+z is forward)
+    const hiker = new THREE.Group();
+    const jacket = this.litMat("#d9542b"), pants = this.litMat("#2c3340"), skin = this.litMat("#d9a77e"), pack = this.litMat("#2f4a3a"), hat = this.litMat("#f2c46d");
+    const torso = new THREE.Mesh(box(0.46, 0.62, 0.3), jacket); torso.position.y = 1.08;
+    const bag = new THREE.Mesh(box(0.42, 0.58, 0.26), pack); bag.position.set(0, 1.12, -0.27);
+    const head = new THREE.Mesh(new THREE.IcosahedronGeometry(0.17, 1), skin); head.position.y = 1.55;
+    const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.19, 0.14, 7), hat); cap.position.y = 1.69;
+    hiker.add(torso, bag, head, cap);
+    [0.12, -0.12].forEach((x) => {
+      const hip = new THREE.Group(); hip.position.set(x, 0.78, 0);
+      const leg = new THREE.Mesh(box(0.15, 0.78, 0.17), pants); leg.position.y = -0.39; hip.add(leg);
+      this.legs.push(hip); hiker.add(hip);
+    });
+    [0.3, -0.3].forEach((x) => {
+      const sh = new THREE.Group(); sh.position.set(x, 1.33, 0);
+      const arm = new THREE.Mesh(box(0.11, 0.56, 0.13), jacket); arm.position.y = -0.28; sh.add(arm);
+      this.arms.push(sh); hiker.add(sh);
+    });
+    this.headlamp = new THREE.Sprite(new THREE.SpriteMaterial({ map: makeGlowTexture(), color: 0xfff3c4, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0 }));
+    this.headlamp.position.set(0, 1.6, 0.22); this.headlamp.scale.setScalar(1.6);
+    hiker.add(this.headlamp);
+    hiker.scale.setScalar(1.35);
+    this.hiker = hiker; this.scene.add(hiker);
+  }
+
   private buildParticles() {
     const n = 1400, pos = new Float32Array(n * 3), seed = new Float32Array(n), rnd = mulberry32(3);
     for (let i = 0; i < n; i++) { pos[i * 3] = rnd(); pos[i * 3 + 1] = rnd(); pos[i * 3 + 2] = rnd(); seed[i] = rnd(); }
@@ -436,25 +550,27 @@ export class MountainScene {
     this.scene.add(pts);
   }
 
-  private buildKeys(pts: { asc: THREE.Vector3[]; desc: THREE.Vector3[] }): Key[] {
+  /** Scenic set-piece shots: the opening view and one per camp. The follow camera blends into these. */
+  private buildKeys(): Pose[] {
     const C = (id: string) => { const c = camp(id); return v3(c.x, heightAt(c.x, c.z), c.z); };
     const summit = C("uhuru");
     const toward = (p: THREE.Vector3, t: number, lift = 4) => p.clone().lerp(summit, t).add(v3(0, lift, 0));
-    const onDesc = (t: number) => pts.desc[Math.round(t * (pts.desc.length - 1))].clone();
     const sunrise = v3(...P.sunrise.sunDir).setY(0).normalize();
-    const mill = C("millennium"), d1 = onDesc(0.74), d2 = onDesc(0.93);
     return [
-      { pos: v3(-330, 86, 80), target: v3(-30, 52, 0) },                                   // Morum Barrier Gate: Shira Plateau and Kibo
-      { pos: C("shira1").add(v3(-30, 13, 30)), target: toward(C("shira1"), 0.35) },         // Shira 1
-      { pos: C("shira2").add(v3(26, 10, 18)), target: v3(MERU.x, 20, MERU.z) },             // Shira 2: sunset over Mount Meru
-      { pos: C("barranco").add(v3(-30, 15, 36)), target: toward(C("barranco"), 0.45) },     // Lava Tower → Barranco
-      { pos: C("barafu").add(v3(30, 13, 34)), target: toward(C("barafu"), 0.5) },           // Barafu, summit night
-      { pos: summit.clone().addScaledVector(sunrise, -13).add(v3(0, 5, 0)), target: v3(MAWENZI.x, (RIM - 12) * VEX, MAWENZI.z) }, // Uhuru sunrise
-      { pos: mill.clone().add(v3(30, 14, 36)), target: toward(mill, 0.5, 6) },              // Millennium Camp
-      { pos: d1.clone().add(v3(-30, 11, 24)), target: toward(d1, 0.6, 6) },                 // Mweka trail
-      { pos: d2.clone().add(v3(26, 10, 30)), target: toward(d2, 0.65, 6) },                 // lower rainforest
-      { pos: v3(-150, 170, 360), target: v3(0, 28, 40) },                                   // Mweka Gate: the whole mountain
+      { pos: v3(-340, 95, 95), target: v3(-60, 58, 0) },                                     // opening: Kibo above the Shira Plateau
+      { pos: C("shira1").add(v3(-30, 16, 32)), target: toward(C("shira1"), 0.35) },           // Shira 1
+      { pos: C("shira2").add(v3(26, 12, 18)), target: v3(MERU.x, 30, MERU.z) },               // Shira 2: sunset over Mount Meru
+      { pos: C("barranco").add(v3(-30, 18, 38)), target: toward(C("barranco"), 0.45) },       // Lava Tower → Barranco
+      { pos: C("barafu").add(v3(30, 15, 34)), target: toward(C("barafu"), 0.5) },             // Barafu, summit night
+      { pos: summit.clone().addScaledVector(sunrise, -14).add(v3(0, 6, 0)), target: v3(MAWENZI.x, (RIM - 12) * VEX, MAWENZI.z) }, // Uhuru sunrise
     ];
+  }
+
+  /** After the summit: pull out to the whole mountain and slowly circle it during the descent. */
+  private overview(s: number, time: number): Pose {
+    const ang = 0.45 + (s - 6) * 0.55 + (this.reduced ? 0 : time * 0.012);
+    const r = 430 - (s - 6) * 18, y = 250 - (s - 6) * 30;
+    return { pos: v3(Math.cos(ang) * r, y, Math.sin(ang) * r), target: v3(0, 48, 20) };
   }
 
   /* ---------------- runtime ---------------- */
@@ -472,11 +588,12 @@ export class MountainScene {
     else if (!this.running && !this.disposed) { this.running = true; this.clock.getDelta(); this.loop(); }
   };
 
-  private applyStop(i: number, f: number) {
-    const A = this.stops[i], B = this.stops[Math.min(i + 1, STOP_COUNT - 1)];
+  private applyLight(s: number, ascProgress: number, descProgress: number) {
+    const i = Math.min(Math.floor(s), STOP_COUNT - 2), f = ease(Math.min(1, s - i));
+    const A = STOPS[i], B = STOPS[i + 1];
     const a = P[A.preset], b = P[B.preset];
     const c3 = (x: string, y: string) => col(x).lerp(col(y), f);
-    const n = (x: number, y: number) => x + (y - x) * f;
+    const n = (x: number, y: number) => lerp(x, y, f);
     const sunDir = v3(...a.sunDir).lerp(v3(...b.sunDir), f).normalize();
     const sunI = n(a.sunI, b.sunI), starsA = n(a.stars, b.stars);
     const sun = c3(a.sun, b.sun).multiplyScalar(sunI);
@@ -490,19 +607,20 @@ export class MountainScene {
     const t = this.terrainMat.uniforms;
     t.uAccent.value.copy(c3(A.accent, B.accent));
     const band = f > 0.5 ? B.band : A.band; t.uBandMin.value = band[0]; t.uBandMax.value = band[1];
-    const s = this.skyMat.uniforms;
-    s.uZenith.value.copy(c3(a.zenith, b.zenith)); s.uHorizon.value.copy(c3(a.horizon, b.horizon)); s.uFog.value.copy(fog);
-    s.uSun.value.copy(sun); s.uSunDir.value.copy(sunDir); s.uGlow.value = n(a.glow, b.glow);
+    const sk = this.skyMat.uniforms;
+    sk.uZenith.value.copy(c3(a.zenith, b.zenith)); sk.uHorizon.value.copy(c3(a.horizon, b.horizon)); sk.uFog.value.copy(fog);
+    sk.uSun.value.copy(sun); sk.uSunDir.value.copy(sunDir); sk.uGlow.value = n(a.glow, b.glow);
     (this.stars.material as THREE.PointsMaterial).opacity = starsA;
     this.clouds.forEach((m) => { m.uniforms.uColor.value.copy(c3(a.cloud, b.cloud)); m.uniforms.uFog.value.copy(fog); m.uniforms.uFogD.value = fogD; });
     if (this.tentMat) this.tentMat.uniforms.uGlow.value = starsA * 0.55;
-    this.ascentMat.uniforms.uProgress.value = n(A.asc, B.asc);
-    this.descentMat.uniforms.uProgress.value = n(A.desc, B.desc);
-    this.descentMat.uniforms.uDim.value = Math.min(1, Math.max(0.25, this.stop - 4.5));
+    (this.headlamp.material as THREE.SpriteMaterial).opacity = Math.min(1, starsA * 1.2);
+    this.ascentMat.uniforms.uProgress.value = ascProgress;
+    this.descentMat.uniforms.uProgress.value = descProgress;
+    this.descentMat.uniforms.uDim.value = Math.min(1, Math.max(0.25, s - 4.5));
     if (this.particles) {
       // Spindrift on summit night; warm drifting motes lower down in daylight.
-      const snow = Math.max(0, 1 - Math.abs(this.stop - 4.6) / 1.3);
-      const motes = Math.max(0, Math.min(1, this.stop - 5.5)) * 0.5;
+      const snow = Math.max(0, 1 - Math.abs(s - 4.6) / 1.3);
+      const motes = Math.max(0, Math.min(1, s - 5.5)) * 0.5;
       const p = this.particles.uniforms;
       p.uOpacity.value = Math.max(snow * 0.9, motes);
       p.uFall.value = 0.15 + snow * 1.6;
@@ -510,7 +628,54 @@ export class MountainScene {
       p.uColor.value.copy(snow > motes ? col("#f4f8ff") : col("#ffe6b0"));
     }
     this.renderer.setClearColor(fog);
-    return f > 0.5 ? B.labels : A.labels;
+    const near = Math.round(s);
+    const show = [...STOPS[near].labels];
+    return show;
+  }
+
+  /** Where the jeep / hiker is for scroll position s, and the follow-camera pose behind them. */
+  private follow(s: number, dt: number) {
+    const S = [0, 0.55, 1, 2, 3, 4, 5];
+    const R = this.road.length;
+    let actor: THREE.Vector3, heading: THREE.Vector3, d: number;
+    if (s <= 5) {
+      d = table(S, this.stopDist, s);
+      actor = this.journey.at(d); heading = this.journey.heading(d);
+    } else {
+      d = table([5, 6, 7, 8, 9], this.descStops, s);
+      actor = this.descent.at(d); heading = this.descent.heading(d);
+    }
+    const driving = s <= 5 && d < R - 0.5;
+    // jeep: drives the road, then waits at the Morum Barrier drop-off
+    const jd = driving ? d : R;
+    const jp = this.road.at(jd), jh = this.road.heading(Math.min(jd, R - 2));
+    this.jeep.position.copy(jp);
+    this.jeep.lookAt(jp.clone().add(jh));
+    this.wheels.forEach((w) => (w.rotation.x = jd * 1.2));
+    // hiker: appears at the gate and walks; legs and arms swing while you scroll
+    this.hiker.visible = !driving;
+    if (!driving) {
+      this.hiker.position.copy(actor);
+      this.hiker.lookAt(actor.clone().add(heading));
+      const moved = Math.abs(d - this.walk.lastD);
+      this.walk.phase += moved * 1.7;
+      this.walk.amp = lerp(this.walk.amp, Math.min(1, (moved / Math.max(dt, 1e-3)) / 4), Math.min(1, dt * 8));
+      const sw = Math.sin(this.walk.phase) * 0.65 * this.walk.amp;
+      this.legs[0].rotation.x = sw; this.legs[1].rotation.x = -sw;
+      this.arms[0].rotation.x = -sw * 0.8; this.arms[1].rotation.x = sw * 0.8;
+    }
+    this.walk.lastD = d;
+
+    // chase camera: higher and further back behind the jeep, closer behind the hiker
+    const m = sstep(R - 12, R + 12, s <= 5 ? d : 1e9);
+    const back = lerp(18, 14, m), up = lerp(8, 7, m);
+    const side = v3().crossVectors(heading, UP).normalize();
+    // offset to the left of the trail so the jeep / hiker sits right of centre, clear of the text column
+    const pos = actor.clone().addScaledVector(heading, -back).add(v3(0, up, 0)).addScaledVector(side, -5.5);
+    const target = actor.clone().addScaledVector(heading, 5).add(v3(0, 1.6, 0)).addScaledVector(side, -1.5);
+    const ascProgress = s <= 5 ? Math.max(0, (d - R) / (this.journey.length - R)) : 1;
+    const descProgress = s > 5 ? d / this.descent.length : 0;
+    return { pose: { pos, target }, ascProgress, descProgress };
   }
 
   private loop = () => {
@@ -525,31 +690,40 @@ export class MountainScene {
       if (this.perf.time > 3) { this.perf.done = true; if (this.perf.frames / this.perf.time < 28) this.onSlow?.(); }
     }
 
-    const i = Math.min(Math.floor(this.stop), STOP_COUNT - 2);
-    const f = ease(Math.min(1, this.stop - i));
-    const a = this.keys[i], b = this.keys[i + 1];
-    const wantPos = a.pos.clone().lerp(b.pos, f);
-    const wantTarget = a.target.clone().lerp(b.target, f);
-    if (!this.reduced) { const sway = Math.sin(time * 0.05) * 0.06; wantPos.sub(wantTarget).applyAxisAngle(v3(0, 1, 0), sway).add(wantTarget); }
+    // Smooth the scroll position once; everything below derives from it, so jeep, hiker and camera stay in step.
+    this.sS = this.reduced ? this.stop : lerp(this.sS, this.stop, 1 - Math.pow(0.004, dt));
+    const s = this.sS;
+    const { pose: chase, ascProgress, descProgress } = this.follow(s, dt);
 
-    const k = this.reduced ? 1 : 1 - Math.pow(0.0015, dt);
-    this.camPos.lerp(wantPos, k); this.camTarget.lerp(wantTarget, k);
+    let pos: THREE.Vector3, target: THREE.Vector3;
+    if (s <= 5) {
+      // Between camps: follow the hiker. Near a camp (or the opening): swing out to that camp's scenic shot.
+      const n = Math.round(s), dist = Math.abs(s - n);
+      const w = n === 0 ? 1 - sstep(0.02, 0.38, s) : 1 - sstep(0.06, 0.42, dist);
+      pos = chase.pos.lerp(this.keys[n].pos, w);
+      target = chase.target.lerp(this.keys[n].target, w);
+    } else {
+      // After the summit: pull back to reveal the whole mountain.
+      const o = this.overview(s, time), t = sstep(5.05, 5.9, s);
+      pos = this.keys[5].pos.clone().lerp(o.pos, t);
+      target = this.keys[5].target.clone().lerp(o.target, t);
+    }
+
     this.pointerS.lerp(this.pointer, 1 - Math.pow(0.02, dt));
-
-    const fwd = this.camTarget.clone().sub(this.camPos).normalize();
-    const right = v3().crossVectors(fwd, v3(0, 1, 0)).normalize();
-    const reach = Math.min(this.camPos.distanceTo(this.camTarget), 120);
-    this.camera.position.copy(this.camPos).addScaledVector(right, this.pointerS.x * reach * 0.06).add(v3(0, -this.pointerS.y * reach * 0.03, 0));
-    const ground = heightAt(this.camera.position.x, this.camera.position.z) + 3;
+    const fwd = target.clone().sub(pos).normalize();
+    const right = v3().crossVectors(fwd, UP).normalize();
+    const reach = Math.min(pos.distanceTo(target), 120);
+    this.camera.position.copy(pos).addScaledVector(right, this.pointerS.x * reach * 0.05).add(v3(0, -this.pointerS.y * reach * 0.025, 0));
+    const ground = heightAt(this.camera.position.x, this.camera.position.z) + 2.5;
     if (this.camera.position.y < ground) this.camera.position.y = ground;
-    this.camera.lookAt(this.camTarget);
+    this.camera.lookAt(target);
 
-    const showLabels = this.applyStop(i, f);
+    const showLabels = this.applyLight(s, ascProgress, descProgress);
     this.U.uTime.value = time;
     this.clouds.forEach((m) => (m.uniforms.uTime.value = time));
     this.ascentMat.uniforms.uTime.value = time; this.descentMat.uniforms.uTime.value = time;
     if (this.particles) { this.particles.uniforms.uTime.value = time; this.particles.uniforms.uCam.value.copy(this.camera.position); }
-    this.glows.forEach((s, n) => s.scale.setScalar(5.5 + Math.sin(time * 2 + n) * 0.8));
+    this.glows.forEach((g, n) => g.scale.setScalar(5.5 + Math.sin(time * 2 + n) * 0.8));
     this.labels.forEach((l, id) => {
       const m = l.material as THREE.SpriteMaterial;
       m.opacity += ((showLabels.includes(id) ? 1 : 0) - m.opacity) * Math.min(1, dt * 6);
