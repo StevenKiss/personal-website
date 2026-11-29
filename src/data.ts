@@ -202,7 +202,7 @@ export const PAPERS: Paper[] = [
   { kind: "POSTER · CO-DEVELOPER", title: "Scalable Human-in-the-Loop RAG Knowledge Assistance", desc: "ChiPT applied to workforce training: instructor-verified AI answers grounded in company documents, built on FastAPI, Qwen3 and Milvus Lite.", href: "/papers/rag-chipt-poster.pdf" },
   { kind: "POSTER · TEAM LEAD · NSIC", title: "US Weather, Optics & Laser Data: Unsupervised ML", desc: "Temporal K-means with Hungarian matching to track atmospheric clusters across a year of NSIC data.", href: "/papers/nsic-poster.pdf" },
   { kind: "PAPER · TEAM OF 5", title: "Isolating Real Concept Drift in Streaming Data", desc: "Two new metrics, DIH and KLAUC, that separate real drift from virtual drift and predict when online learning pays off.", href: "/papers/concept-drift.pdf" },
-  { kind: "PAPER · TEAM PROJECT", title: "Adaptive Block Metropolis-Hastings Sampling for Text Generation", desc: "An inference-time sampler on Llama 3.2 1B that optimizes whole-sequence quality, diversity and safety.", href: "/papers/adaptive-mh-sampling.pdf" },
+  { kind: "PAPER · TEAM PROJECT · OWN WRITE-UP", title: "Adaptive Block Metropolis-Hastings Sampling for Text Generation", desc: "An inference-time sampler on Llama 3.2 1B that optimizes whole-sequence quality, diversity and safety.", href: "/papers/adaptive-mh-sampling.pdf" },
 ];
 
 export interface Hobby { id: string; title: string; text: string; spots: string[]; photo: string }
