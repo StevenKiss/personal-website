@@ -246,7 +246,6 @@ function Hero({ onHeli }: { onHeli: () => void }) {
           <p className="tagline">Machine learning engineer &amp; researcher</p>
           <p className="lede">I fine-tune LLMs into recommenders, build retrieval systems people actually use, and research how language models build knowledge. BS/MS Computer Science at Purdue.</p>
           <ul className="proof" aria-label="Highlights">
-            <li><a href="#barafu"><b>38.6%</b> Recall@10 · Ibotta</a></li>
             <li><a href="#barranco"><b>1st</b> AI Forge Showcase</a></li>
             <li><a href="#barranco"><b>1st</b> BME Research Symposium</a></li>
           </ul>
