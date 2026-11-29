@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { CONTACT, CRAGS, HOBBIES, PAPERS, ZONES, type Route, type Zone } from "./data";
+import { CONTACT, COURSE_GROUPS, CRAGS, GPA, HOBBIES, PAPERS, TRANSCRIPT_PDF, ZONES, type Route, type Zone } from "./data";
 
 /* ------------------------------------------------------------------ */
 /*  Climb progress: one "stop" per section. Shared by the 3D scene      */
@@ -9,9 +9,9 @@ type Listener = (s: number) => void;
 const climb = { s: 0, listeners: new Set<Listener>() };
 const emit = (s: number) => { climb.s = s; climb.listeners.forEach((l) => l(s)); };
 
-const STOP_ALT = [5900, 9000, 12600, 15400, 17800, 19341, 14000, 9500, 5900];
-const STOP_NAME = ["Trailhead", "Rainforest", "Heath & Moorland", "Alpine Desert", "Arctic", "Uhuru Peak", "Descending", "Descending", "Base Camp"];
-const ASCENT: Zone[] = [...ZONES].reverse(); // rainforest → arctic
+const STOP_ALT = [5900, 9000, 12600, 15400, 17800, 19341, 15000, 11500, 8500, 5900];
+const STOP_NAME = ["Trailhead", "Rainforest", "Heath & Moorland", "Alpine Desert", "Arctic", "Uhuru Peak", "Descending", "Descending", "Descending", "Base Camp"];
+const ASCENT: Zone[] = ZONES; // rainforest → arctic
 const UPDATED = new Date(__BUILD_DATE__).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
 
 function useClimbDriver(active: boolean) {
@@ -75,6 +75,7 @@ export default function App() {
             <SummitStop onHeli={toggleHeli} />
             <SideCrags />
             <TrailRegister />
+            <TrainingLog />
             <BaseCamp />
           </main>
           <Altimeter />
@@ -142,6 +143,7 @@ function Header({ heli, onHeli }: { heli: boolean; onHeli: () => void }) {
             <a href="#summit">Summit</a>
             <a href="#crags">Projects</a>
             <a href="#register">Papers</a>
+            <a href="#coursework">Coursework</a>
             <a href="#basecamp">About</a>
           </nav>
         )}
@@ -167,9 +169,9 @@ function Hero({ onHeli }: { onHeli: () => void }) {
           <p className="tagline">Machine learning engineer &amp; researcher</p>
           <p className="lede">I fine-tune LLMs into recommenders, build retrieval systems people actually use, and research how language models build knowledge. BS/MS Computer Science at Purdue.</p>
           <ul className="proof" aria-label="Highlights">
-            <li><a href="#alpine"><b>38.6%</b> Recall@10 · Ibotta</a></li>
-            <li><a href="#moorland"><b>1st</b> AI Forge Showcase</a></li>
-            <li><a href="#moorland"><b>1st</b> BME Research Symposium</a></li>
+            <li><a href="#arctic"><b>38.6%</b> Recall@10 · Ibotta</a></li>
+            <li><a href="#alpine"><b>1st</b> AI Forge Showcase</a></li>
+            <li><a href="#alpine"><b>1st</b> BME Research Symposium</a></li>
           </ul>
           <div className="cta-row">
             <a className="cta primary" href="#rainforest">Start the climb <span aria-hidden="true">↓</span></a>
@@ -262,7 +264,9 @@ function SideCrags() {
             {CRAGS.map((c) => (
               <article key={c.name} className="crag">
                 <div className="crag-head"><h3>{c.name}</h3><span className="v-chip">{c.grade}</span></div>
+                <span className="mono-label muted">{c.when}</span>
                 <p>{c.desc}</p>
+                <ul className="crag-points">{c.points.map((p) => <li key={p}>{p}</li>)}</ul>
                 <div className="rack">{c.rack.map((t) => <span key={t} className="chip sm">{t}</span>)}</div>
               </article>
             ))}
@@ -299,12 +303,52 @@ function TrailRegister() {
   );
 }
 
+/* ------------------------------ coursework ------------------------------ */
+function TrainingLog() {
+  return (
+    <section id="coursework" className="stop" data-stop="8" style={{ ["--accent" as string]: "#a9d2f0" }} aria-labelledby="coursework-h">
+      <div className="wrap">
+        <div className="panel wide reveal">
+          <div className="zone-head">
+            <span className="mono-label accent">TRAINING LOG · PURDUE BS/MS COMPUTER SCIENCE</span>
+            <h2 id="coursework-h">Coursework</h2>
+            <p className="muted">Every CS, math and statistics course on my transcript, with grades. Concentration in Machine Intelligence.</p>
+          </div>
+          <div className="gpa-row">
+            <div className="gpa"><span className="gpa-n">{GPA}</span><span className="mono-label muted">CUMULATIVE GPA</span></div>
+            <a className="cta" href={TRANSCRIPT_PDF} target="_blank" rel="noreferrer">View full transcript (PDF)</a>
+          </div>
+          <div className="course-groups">
+            {COURSE_GROUPS.map((g) => (
+              <div key={g.name} className="course-group">
+                <h3>{g.name}</h3>
+                <ul>
+                  {g.courses.map((c) => {
+                    const pending = !/^[A-F][+-]?$/.test(c.grade);
+                    return (
+                      <li key={c.code + c.title}>
+                        <span className="course-code">{c.code}{c.grad && <span className="grad-tag">GRAD</span>}</span>
+                        <span className="course-title">{c.title}</span>
+                        <span className={`course-grade${pending ? " pending" : ""}`}>{c.grade}</span>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 /* ------------------------------- base camp ------------------------------- */
 function BaseCamp() {
   const [sel, setSel] = useState(HOBBIES[0].id);
   const hobby = HOBBIES.find((h) => h.id === sel) ?? HOBBIES[0];
   return (
-    <section id="basecamp" className="stop" data-stop="8" style={{ ["--accent" as string]: "#e7c77a" }} aria-labelledby="basecamp-h">
+    <section id="basecamp" className="stop" data-stop="9" style={{ ["--accent" as string]: "#e7c77a" }} aria-labelledby="basecamp-h">
       <div className="wrap">
         <div className="panel wide reveal">
           <div className="base-grid">

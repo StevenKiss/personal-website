@@ -20,9 +20,9 @@ const P: Record<string, Preset> = {
 };
 
 /* One keyframe per page section ("stop"). */
-const STOP_PRESET = ["dusk", "dusk", "blue", "night", "predawn", "sunrise", "day", "day", "golden"];
-const STOP_ACCENT = ["#e7c77a", "#93d6a4", "#cfb0e0", "#e3ad72", "#a9d2f0", "#f2c46d", "#f2c46d", "#f2c46d", "#e7c77a"];
-const STOP_BAND: [number, number][] = [[-2, 10], [10, 22], [22, 34], [34, 45], [45, 60], [50, 60], [-99, -98], [-99, -98], [-2, 10]];
+const STOP_PRESET = ["dusk", "dusk", "blue", "night", "predawn", "sunrise", "day", "day", "day", "golden"];
+const STOP_ACCENT = ["#e7c77a", "#93d6a4", "#cfb0e0", "#e3ad72", "#a9d2f0", "#f2c46d", "#f2c46d", "#f2c46d", "#a9d2f0", "#e7c77a"];
+const STOP_BAND: [number, number][] = [[-2, 10], [10, 22], [22, 34], [34, 45], [45, 60], [50, 60], [-99, -98], [-99, -98], [-99, -98], [-2, 10]];
 export const STOP_COUNT = STOP_PRESET.length;
 
 /* ------------------------------------------------------------------ */
@@ -246,6 +246,7 @@ export class MountainScene {
       { pos: summit.clone().addScaledVector(sunrise.clone().setY(0).normalize(), -13).add(v3(0, 5, 0)), target: v3(MAWENZI.x, RIM - 6, MAWENZI.z), progress: 1 },
       { pos: dir(0.2, 300, 120), target: v3(0, 22, 0), progress: 1 },
       { pos: dir(-0.9, 310, 95), target: v3(0, 22, 0), progress: 1 },
+      { pos: dir(-2.0, 290, 70), target: v3(0, 26, 0), progress: 1 },
       { pos: dir(2.95, 240, 20), target: v3(0, 34, 0), progress: 1 },
     ];
     this.camPos.copy(this.keys[0].pos); this.camTarget.copy(this.keys[0].target);
