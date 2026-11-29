@@ -1,5 +1,5 @@
 import { pic } from "./img";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { CONTACT, COURSE_GROUPS, CRAGS, GPA, HOBBIES, PAPERS, TRANSCRIPT_PDF, ZONES, type Route, type Zone } from "./data";
 
 /* ------------------------------------------------------------------ */
@@ -511,18 +511,30 @@ const altitude = { ft: null as number | null, listeners: new Set<(ft: number | n
 function setAltitude(ft: number | null) { altitude.ft = ft; altitude.listeners.forEach((l) => l(ft)); }
 
 function Altimeter() {
-  const [s, setS] = useState(climb.s);
-  const [live, setLive] = useState<number | null>(altitude.ft);
-  useEffect(() => { const l: Listener = (v) => setS(v); climb.listeners.add(l); return () => { climb.listeners.delete(l); }; }, []);
-  useEffect(() => { const l = (v: number | null) => setLive(v); altitude.listeners.add(l); return () => { altitude.listeners.delete(l); }; }, []);
-  const i = Math.min(Math.floor(s), STOP_ALT.length - 2), f = s - i;
-  const alt = live ?? STOP_ALT[i] + (STOP_ALT[i + 1] - STOP_ALT[i]) * f;
-  const name = STOP_NAME[Math.round(s)] ?? STOP_NAME[0];
-  const pct = Math.max(0, Math.min(100, ((alt - 5381) / (19341 - 5381)) * 100));
+  // Hot path: the number, bar and dot are written straight to the DOM (no React re-render per frame).
+  const num = useRef<HTMLSpanElement>(null), fill = useRef<HTMLDivElement>(null), dot = useRef<HTMLDivElement>(null);
+  const [nameIdx, setNameIdx] = useState(Math.round(climb.s));
+  useEffect(() => {
+    let lastFt = -1;
+    const paint = () => {
+      const s = climb.s, i = Math.min(Math.floor(s), STOP_ALT.length - 2), f = s - i;
+      const ft = Math.round(altitude.ft ?? STOP_ALT[i] + (STOP_ALT[i + 1] - STOP_ALT[i]) * f);
+      if (ft === lastFt) return;
+      lastFt = ft;
+      const pct = `${Math.max(0, Math.min(100, ((ft - 5381) / (19341 - 5381)) * 100))}%`;
+      if (num.current) num.current.textContent = ft.toLocaleString("en-US");
+      if (fill.current) fill.current.style.height = pct;
+      if (dot.current) dot.current.style.bottom = pct;
+    };
+    const onStop: Listener = (v) => { setNameIdx((n) => (n === Math.round(v) ? n : Math.round(v))); if (altitude.ft === null) paint(); };
+    const onAlt = () => paint();
+    climb.listeners.add(onStop); altitude.listeners.add(onAlt); paint();
+    return () => { climb.listeners.delete(onStop); altitude.listeners.delete(onAlt); };
+  }, []);
   return (
     <div className="altimeter" aria-hidden="true">
-      <div className="alt-track"><div className="alt-fill" style={{ height: `${pct}%` }} /><div className="alt-dot" style={{ bottom: `${pct}%` }} /></div>
-      <div className="alt-read"><span className="alt-num">{Math.round(alt).toLocaleString("en-US")}</span><span className="alt-unit">FT</span><span className="alt-band">{name}</span></div>
+      <div className="alt-track"><div className="alt-fill" ref={fill} /><div className="alt-dot" ref={dot} /></div>
+      <div className="alt-read"><span className="alt-num" ref={num} /><span className="alt-unit">FT</span><span className="alt-band">{STOP_NAME[nameIdx] ?? STOP_NAME[0]}</span></div>
     </div>
   );
 }
@@ -568,27 +580,41 @@ const CAMP_SECTION: Record<string, string> = {
 
 function TrailMap() {
   const [route, setRoute] = useState<RouteData | null>(null);
-  const [pos, setPos] = useState<TrailPos | null>(trailPos.v);
+  const me = useRef<SVGCircleElement>(null), asc = useRef<SVGPathElement>(null), desc = useRef<SVGPathElement>(null);
   useEffect(() => { fetch(`${import.meta.env.BASE_URL}terrain/route.json`).then((r) => r.json()).then(setRoute).catch(() => {}); }, []);
-  useEffect(() => { const l = (p: TrailPos | null) => setPos(p); trailPos.listeners.add(l); return () => { trailPos.listeners.delete(l); }; }, []);
-  if (!route) return null;
-  const all = [...route.road, ...route.ascent, ...route.descent];
-  const pad = 14;
-  const x0 = Math.min(...all.map((p) => p[0])) - pad, x1 = Math.max(...all.map((p) => p[0])) + pad;
-  const z0 = Math.min(...all.map((p) => p[1])) - pad, z1 = Math.max(...all.map((p) => p[1])) + pad;
-  const line = (pts: [number, number][]) => pts.map((p, i) => `${i ? "L" : "M"}${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join("");
-  const go = (id: string) => { const el = document.getElementById(CAMP_SECTION[id] ?? "main"); el?.scrollIntoView({ behavior: "smooth", block: "center" }); };
+  // static geometry is built once; only the marker and the walked-route dash change, written directly to the SVG
+  const geo = useMemo(() => {
+    if (!route) return null;
+    const all = [...route.road, ...route.ascent, ...route.descent], pad = 14;
+    const x0 = Math.min(...all.map((p) => p[0])) - pad, x1 = Math.max(...all.map((p) => p[0])) + pad;
+    const z0 = Math.min(...all.map((p) => p[1])) - pad, z1 = Math.max(...all.map((p) => p[1])) + pad;
+    const line = (pts: [number, number][]) => pts.map((p, i) => `${i ? "L" : "M"}${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join("");
+    return { view: `${x0} ${z0} ${x1 - x0} ${z1 - z0}`, road: line(route.road), ascent: line(route.ascent), descent: line(route.descent) };
+  }, [route]);
+  useEffect(() => {
+    if (!geo) return;
+    const paint = (p: TrailPos | null) => {
+      if (!p) return;
+      me.current?.setAttribute("cx", p.x.toFixed(1)); me.current?.setAttribute("cy", p.z.toFixed(1)); me.current?.setAttribute("visibility", "visible");
+      asc.current?.setAttribute("stroke-dasharray", `${p.asc.toFixed(3)} 1`);
+      desc.current?.setAttribute("stroke-dasharray", `${p.desc.toFixed(3)} 1`);
+    };
+    trailPos.listeners.add(paint); paint(trailPos.v);
+    return () => { trailPos.listeners.delete(paint); };
+  }, [geo]);
+  if (!route || !geo) return null;
+  const go = (id: string) => { document.getElementById(CAMP_SECTION[id] ?? "main")?.scrollIntoView({ behavior: "smooth", block: "center" }); };
   const major = ["londorossi", "shira1", "shira2", "lava", "barranco", "karanga", "barafu", "uhuru", "millennium", "mweka"];
   return (
     <nav className="trailmap" aria-label="Trail map: jump to a camp">
       <span className="trailmap-title">LEMOSHO ROUTE</span>
-      <svg viewBox={`${x0} ${z0} ${x1 - x0} ${z1 - z0}`} role="img" aria-label="Map of the route up Kilimanjaro">
+      <svg viewBox={geo.view} role="img" aria-label="Map of the route up Kilimanjaro">
         <circle cx={0} cy={0} r={13} className="tm-crater" />
-        <path d={line(route.road)} className="tm-road" />
-        <path d={line(route.descent)} className="tm-todo" pathLength={1} />
-        <path d={line(route.descent)} className="tm-desc" pathLength={1} strokeDasharray={`${pos?.desc ?? 0} 1`} />
-        <path d={line(route.ascent)} className="tm-todo" pathLength={1} />
-        <path d={line(route.ascent)} className="tm-asc" pathLength={1} strokeDasharray={`${pos?.asc ?? 0} 1`} />
+        <path d={geo.road} className="tm-road" />
+        <path d={geo.descent} className="tm-todo" pathLength={1} />
+        <path d={geo.descent} className="tm-desc" pathLength={1} strokeDasharray="0 1" ref={desc} />
+        <path d={geo.ascent} className="tm-todo" pathLength={1} />
+        <path d={geo.ascent} className="tm-asc" pathLength={1} strokeDasharray="0 1" ref={asc} />
         {route.camps.filter((c) => major.includes(c.id)).map((c) => (
           <a key={c.id} href={`#${CAMP_SECTION[c.id]}`} onClick={(e) => { e.preventDefault(); go(c.id); }} aria-label={c.label}>
             <title>{c.label}</title>
@@ -596,9 +622,8 @@ function TrailMap() {
             <circle cx={c.x} cy={c.z} r={c.id === "uhuru" ? 5.5 : 4} className={`tm-camp${c.id === "uhuru" ? " summit" : ""}`} />
           </a>
         ))}
-        {pos && <circle cx={pos.x} cy={pos.z} r={6.5} className="tm-me" />}
+        <circle ref={me} cx={0} cy={0} r={6.5} className="tm-me" visibility="hidden" />
       </svg>
     </nav>
   );
 }
-

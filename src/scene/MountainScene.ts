@@ -43,6 +43,16 @@ const STOPS: Stop[] = [
 ];
 export const STOP_COUNT = STOPS.length;
 
+/** Presets parsed once into THREE objects so the per-frame lighting blend allocates nothing. */
+interface PresetObj { zenith: THREE.Color; horizon: THREE.Color; sunDir: THREE.Vector3; sun: THREE.Color; sunI: number; ambSky: THREE.Color; ambGround: THREE.Color; ambI: number; fog: THREE.Color; fogD: number; stars: number; cloud: THREE.Color; glow: number }
+const PO: Record<string, PresetObj> = Object.fromEntries(Object.entries(P).map(([k, p]) => [k, {
+  zenith: new THREE.Color(p.zenith), horizon: new THREE.Color(p.horizon), sunDir: new THREE.Vector3(...p.sunDir), sun: new THREE.Color(p.sun), sunI: p.sunI,
+  ambSky: new THREE.Color(p.ambSky), ambGround: new THREE.Color(p.ambGround), ambI: p.ambI, fog: new THREE.Color(p.fog), fogD: p.fogD, stars: p.stars, cloud: new THREE.Color(p.cloud), glow: p.glow,
+}]));
+const ACCENT = STOPS.map((st) => new THREE.Color(st.accent));
+const SNOW = new THREE.Color("#f4f8ff"), MOTES = new THREE.Color("#ffe6b0");
+const T = { a: new THREE.Color(), b: new THREE.Color(), v: new THREE.Vector3() };
+
 /* ---------------------------------------------------------------- shaders */
 // All noise comes from one small tiling texture, so shaders do texture reads instead of maths.
 const GLSL_SHADE = /* glsl */ `
@@ -82,7 +92,12 @@ void main(){
   vec3 n = normalize(vN);
   float m = vW.y * uYtoM + uBaseM;                       // real elevation in metres
   float slope = 1.0 - n.y;
-  float d1 = n2(vW.xz*0.031), d2 = n2(vW.xz*0.17);
+  float d1 = n2(vW.xz*0.031);
+#ifdef LITE
+  float d2 = 0.5;                                       // Lite: skip the fine-detail lookup
+#else
+  float d2 = n2(vW.xz*0.17);
+#endif
   vec3 col = palette(m + (d1 - 0.5) * 220.0) * (0.86 + 0.28*d2);
   col = mix(col, vec3(0.30,0.28,0.26), smoothstep(0.5, 0.85, slope) * step(2600.0, m));
   // satellite imagery of the real mountain, faded in from its edges
@@ -273,6 +288,7 @@ export class MountainScene {
   private clouds: THREE.ShaderMaterial[] = [];
   private tentMat!: THREE.ShaderMaterial;
   private particles?: THREE.ShaderMaterial;
+  private partPoints?: THREE.Points;
   private glows: THREE.Sprite[] = [];
   private labels = new Map<string, THREE.Sprite>();
   private trailCells = new Set<string>();
@@ -289,6 +305,7 @@ export class MountainScene {
   private raf = 0; private running = false; private disposed = false;
   private reduced: boolean; private quality: Quality; private mobile: boolean;
   private perf = { t: 0, frames: 0, warm: 0, ratio: 1, maxRatio: 1, slowSent: false, lastRender: 0 };
+  private idle = false; private lastUi = 0; private lastCam = v3(); private lastPtr = new THREE.Vector2();
   private lastAlt = -1;
   onFirstFrame?: () => void;
   onSlow?: () => void;
@@ -310,7 +327,7 @@ export class MountainScene {
     this.renderer.setPixelRatio(this.perf.ratio);
     this.renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
     sat.colorSpace = THREE.NoColorSpace; sat.anisotropy = Math.min(8, this.renderer.capabilities.getMaxAnisotropy());
-    this.defines = hi ? { CLOUD_SHADOWS: "" } : {};
+    this.defines = hi ? { CLOUD_SHADOWS: "" } : { LITE: "" };
     this.noiseTex = makeNoiseTexture(256);
     this.U = {
       uSunDir: { value: v3() }, uSun: { value: col("#fff") }, uAmbSky: { value: col("#fff") }, uAmbGround: { value: col("#000") },
@@ -650,7 +667,7 @@ export class MountainScene {
     const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(pos, 3)); g.setAttribute("aSeed", new THREE.BufferAttribute(seed, 1));
     this.particles = new THREE.ShaderMaterial({ vertexShader: PART_VERT, fragmentShader: PART_FRAG, transparent: true, depthWrite: false,
       uniforms: { uTime: { value: 0 }, uSize: { value: 2 }, uBox: { value: 70 }, uFall: { value: 1 }, uCam: { value: v3() }, uColor: { value: col("#fff") }, uOpacity: { value: 0 } } });
-    const pts = new THREE.Points(g, this.particles); pts.frustumCulled = false; this.scene.add(pts);
+    const pts = new THREE.Points(g, this.particles); pts.frustumCulled = false; this.partPoints = pts; this.scene.add(pts);
   }
 
   private buildFixedPoses() {
@@ -688,33 +705,33 @@ export class MountainScene {
 
   private applyLight(s: number) {
     const i = Math.min(Math.floor(s), STOP_COUNT - 2), f = ease(Math.min(1, s - i));
-    const A = STOPS[i], B = STOPS[i + 1], a = P[A.preset], b = P[B.preset];
-    const c3 = (x: string, y: string) => col(x).lerp(col(y), f);
+    const A = STOPS[i], B = STOPS[i + 1], a = PO[A.preset], b = PO[B.preset];
     const n = (x: number, y: number) => lerp(x, y, f);
-    const sunDir = v3(...a.sunDir).lerp(v3(...b.sunDir), f).normalize();
-    const sunI = n(a.sunI, b.sunI), night = n(a.stars, b.stars);
-    const sun = c3(a.sun, b.sun).multiplyScalar(sunI), ambI = n(a.ambI, b.ambI);
-    const fog = c3(a.fog, b.fog), fogD = n(a.fogD, b.fogD);
-    const U = this.U;
-    U.uSunDir.value.copy(sunDir); U.uSun.value.copy(sun);
-    U.uAmbSky.value.copy(c3(a.ambSky, b.ambSky).multiplyScalar(ambI)); U.uAmbGround.value.copy(c3(a.ambGround, b.ambGround).multiplyScalar(ambI));
-    U.uFog.value.copy(fog); U.uFogD.value = fogD;
+    const U = this.U, t = this.terrainMat.uniforms, sk = this.skyMat.uniforms;
+    const night = n(a.stars, b.stars), sunI = n(a.sunI, b.sunI), ambI = n(a.ambI, b.ambI), fogD = n(a.fogD, b.fogD);
+    const sunDir = (U.uSunDir.value as THREE.Vector3).lerpVectors(a.sunDir, b.sunDir, f).normalize();
+    (U.uSun.value as THREE.Color).lerpColors(a.sun, b.sun, f).multiplyScalar(sunI);
+    (U.uAmbSky.value as THREE.Color).lerpColors(a.ambSky, b.ambSky, f).multiplyScalar(ambI);
+    (U.uAmbGround.value as THREE.Color).lerpColors(a.ambGround, b.ambGround, f).multiplyScalar(ambI);
+    const fog = (U.uFog.value as THREE.Color).lerpColors(a.fog, b.fog, f);
+    U.uFogD.value = fogD;
     U.uShadow.value = Math.max(0, Math.min(1, sunDir.y * 2.5)) * (1 - night);
-    const t = this.terrainMat.uniforms;
-    t.uAccent.value.copy(c3(A.accent, B.accent)); t.uNight.value = night;
+    t.uAccent.value.lerpColors(ACCENT[i], ACCENT[i + 1], f); t.uNight.value = night;
     const band = f > 0.5 ? B.band : A.band; t.uBand.value.set(band[0], band[1]);
-    const sk = this.skyMat.uniforms;
-    sk.uZenith.value.copy(c3(a.zenith, b.zenith)); sk.uHorizon.value.copy(c3(a.horizon, b.horizon)); sk.uFog.value.copy(fog);
-    sk.uSun.value.copy(sun); sk.uSunDir.value.copy(sunDir); sk.uGlow.value = n(a.glow, b.glow);
+    sk.uZenith.value.lerpColors(a.zenith, b.zenith, f); sk.uHorizon.value.lerpColors(a.horizon, b.horizon, f); sk.uFog.value.copy(fog);
+    sk.uSun.value.copy(U.uSun.value); sk.uSunDir.value.copy(sunDir); sk.uGlow.value = n(a.glow, b.glow);
     (this.stars.material as THREE.PointsMaterial).opacity = night;
-    this.clouds.forEach((m) => { m.uniforms.uColor.value.copy(c3(a.cloud, b.cloud)); m.uniforms.uFog.value.copy(fog); m.uniforms.uFogD.value = fogD; });
+    this.stars.visible = night > 0.01;
+    T.a.lerpColors(a.cloud, b.cloud, f);
+    for (const m of this.clouds) { m.uniforms.uColor.value.copy(T.a); m.uniforms.uFog.value.copy(fog); m.uniforms.uFogD.value = fogD; }
     this.tentMat.uniforms.uGlow.value = night * 0.55;
     (this.headlamp.material as THREE.SpriteMaterial).opacity = Math.min(1, night * 1.3);
     if (this.particles) {
       const snow = Math.max(0, 1 - Math.abs(s - 4.6) / 1.3), motes = Math.max(0, Math.min(1, s - 5.5)) * 0.45;
-      const p = this.particles.uniforms;
-      p.uOpacity.value = Math.max(snow * 0.9, motes); p.uFall.value = 0.15 + snow * 1.6; p.uSize.value = 1.4 + snow * 0.8;
-      p.uColor.value.copy(snow > motes ? col("#f4f8ff") : col("#ffe6b0"));
+      const p = this.particles.uniforms, op = Math.max(snow * 0.9, motes);
+      p.uOpacity.value = op; p.uFall.value = 0.15 + snow * 1.6; p.uSize.value = 1.4 + snow * 0.8;
+      p.uColor.value.copy(snow > motes ? SNOW : MOTES);
+      this.partPoints!.visible = op > 0.01;   // skip the draw entirely when invisible
     }
     this.renderer.setClearColor(fog);
     return STOPS[Math.round(s)].labels;
@@ -779,7 +796,11 @@ export class MountainScene {
     if (!this.running) return;
     this.raf = requestAnimationFrame(this.loop);
     const now = performance.now();
-    if (this.quality === "low" && now - this.perf.lastRender < 30) return; // Trek mode: ~30 fps
+    // Frame pacing: full speed while you scroll or move the mouse; a gentle idle rate otherwise
+    // (enough for drifting clouds and swaying trees). Lite mode caps at ~30 fps.
+    const lite = this.quality === "low";
+    const gap = this.idle ? (lite ? 1000 / 12 : 1000 / 24) : lite ? 1000 / 31 : 0;
+    if (now - this.perf.lastRender < gap) return;
     this.perf.lastRender = now;
     const dt = Math.min(this.clock.getDelta(), 0.1);
     const time = this.reduced ? 0 : this.clock.elapsedTime;
@@ -835,14 +856,20 @@ export class MountainScene {
     this.labels.forEach((l, id) => { const m = l.material as THREE.SpriteMaterial; m.opacity += ((labels.includes(id) ? 1 : 0) - m.opacity) * Math.min(1, dt * 6); l.visible = m.opacity > 0.02; });
     this.sky.position.copy(this.camera.position); this.stars.position.copy(this.camera.position);
 
-    // live altimeter: the jeep's / hiker's real elevation
+    // live altimeter + trail map, ~10 updates a second (the page doesn't need more)
     const ft = Math.round(this.toM(actor.y) * 3.28084);
-    if (ft !== this.lastAlt) { this.lastAlt = ft; this.onAltitude?.(ft); }
+    const uiDue = now - this.lastUi > 100;
+    if (uiDue) this.lastUi = now;
+    if (uiDue && ft !== this.lastAlt) { this.lastAlt = ft; this.onAltitude?.(ft); }
     const u = this.terrainMat.uniforms, lp = this.lastPos;
-    if (Math.abs(actor.x - lp.x) + Math.abs(actor.z - lp.z) > 0.6 || Math.abs(u.uAsc.value - lp.asc) > 0.004 || Math.abs(u.uDesc.value - lp.desc) > 0.004) {
+    if (uiDue && Math.abs(actor.x - lp.x) + Math.abs(actor.z - lp.z) > 0.6 || Math.abs(u.uAsc.value - lp.asc) > 0.004 || Math.abs(u.uDesc.value - lp.desc) > 0.004) {
       lp.x = actor.x; lp.z = actor.z; lp.asc = u.uAsc.value; lp.desc = u.uDesc.value;
       this.onPosition?.({ ...lp });
     }
+
+    // idle when the scroll has settled, the camera has stopped and the pointer is still
+    this.idle = Math.abs(this.stop - this.sS) < 5e-4 && this.camera.position.distanceToSquared(this.lastCam) < 1e-4 && this.pointerS.distanceToSquared(this.lastPtr) < 1e-6;
+    this.lastCam.copy(this.camera.position); this.lastPtr.copy(this.pointerS);
 
     this.renderer.render(this.scene, this.camera);
     if (this.onFirstFrame) { const cb = this.onFirstFrame; this.onFirstFrame = undefined; cb(); }
@@ -855,10 +882,11 @@ export class MountainScene {
     p.t += dt; p.frames++;
     if (p.t < 1) return;
     const fps = p.frames / p.t; p.t = 0; p.frames = 0;
-    if (this.quality !== "high") return;
-    if (fps < 45 && p.ratio > 0.75) { p.ratio = Math.max(0.75, p.ratio - 0.2); this.renderer.setPixelRatio(p.ratio); this.resize(); }
-    else if (fps > 58 && p.ratio < p.maxRatio) { p.ratio = Math.min(p.maxRatio, p.ratio + 0.1); this.renderer.setPixelRatio(p.ratio); this.resize(); }
-    if (fps < 24 && p.ratio <= 0.75 && !p.slowSent) { p.slowSent = true; this.onSlow?.(); }
+    if (this.idle) return;  // only judge speed while actually animating
+    const hi = this.quality === "high", floor = hi ? 0.75 : 0.65, want = hi ? 45 : 26, good = hi ? 58 : 30;
+    if (fps < want && p.ratio > floor) { p.ratio = Math.max(floor, p.ratio - 0.15); this.renderer.setPixelRatio(p.ratio); this.resize(); }
+    else if (fps >= good && p.ratio < p.maxRatio) { p.ratio = Math.min(p.maxRatio, p.ratio + 0.1); this.renderer.setPixelRatio(p.ratio); this.resize(); }
+    if (hi && fps < 24 && p.ratio <= floor && !p.slowSent) { p.slowSent = true; this.onSlow?.(); }
   }
 
   dispose() {

@@ -344,3 +344,19 @@ main, .topbar, .altimeter { position: relative; z-index: 1; }
 .thumbs { flex-wrap: wrap; }
 @media (max-width: 760px) { .about .gear-panel { grid-template-columns: 1fr; } }
 .about .zone-head p { max-width: none; }
+
+/* ---------------- performance ----------------
+   No live blur over the WebGL canvas: backdrop-filter has to re-blur everything behind it every
+   frame the scene changes. Slightly more opaque surfaces give the same look for a fraction of the cost. */
+.topbar, .panel, .proof a, .cta, .foot, .alt-read, .toast, .trailmap { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+:root { --glass: rgba(10, 14, 30, 0.82); }
+.topbar { background: rgba(8, 11, 24, 0.88); }
+.panel { box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35); }
+.proof a { background: rgba(9, 13, 28, 0.8); }
+.cta { background: rgba(9, 13, 28, 0.62); }
+.cta.primary { background: var(--gold); }
+.cta.ghost { background: transparent; }
+.foot { background: rgba(6, 9, 20, 0.88); }
+.alt-read, .trailmap { background: rgba(8, 11, 24, 0.86); }
+/* keep the fixed 3D layer on its own compositor layer */
+.scene canvas { will-change: opacity; }
