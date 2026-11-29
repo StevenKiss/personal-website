@@ -192,7 +192,6 @@ export interface Crag { name: string; grade: string; desc: string; rack: string[
 export const CRAGS: Crag[] = [
   { name: "DoodleVault", grade: "V5", desc: "A crowdsourced doodle app. People sketch prompted objects and every stroke becomes labeled training data.", rack: ["React", "TypeScript", "Firebase"] },
   { name: "Hanzi Vocab", grade: "V4", desc: "A Chinese vocab flashcard app with stroke-order data, plus a vocab extractor that builds the decks.", rack: ["Expo", "React Native", "Python"] },
-  { name: "10-K → Knowledge Graph", grade: "V6", desc: "Extracts a temporal knowledge graph of companies, people, products and geographies from SEC 10-K filings.", rack: ["Python", "Neo4j", "llama.cpp"] },
   { name: "Internship Radar", grade: "V3", desc: "A zero-model job pipeline that runs on GitHub Actions every two hours, deduping postings into a daily digest.", rack: ["Python", "GitHub Actions", "Sheets API"] },
 ];
 
