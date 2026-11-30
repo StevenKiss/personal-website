@@ -130,7 +130,7 @@ const chipt: CaseStudy = {
           note="Share of 600+ generated test questions whose source document appeared in the top 10 retrieved. Measured with our automated benchmark." />
         <p>ChiPT ran in a 100+ student course and won <strong>first place at Purdue's AI Forge Showcase</strong>. The poster below, presented at the Krenicki Center × AI Forge showcase, shows the instructor view and the retrieval-recall curve against our earlier baseline.</p>
         <Artifact src="/work/chipt-poster.webp" alt="Research poster: Scalable Human-in-the-Loop RAG Knowledge Assistance, showing the ChiPT instructor interface, the response workflow, and a retrieval recall curve" caption="Poster: Scalable Human-in-the-Loop RAG Knowledge Assistance" href="/papers/rag-chipt-poster.pdf" />
-        <Video id="1179604296" title="ChiPT team presentation" caption="Our team's presentation (5 min)" />
+        <Video id="1179604296" start="3m25s" title="ChiPT team presentation" caption="Our team's presentation. It starts at 3:25, where I walk through how we evaluated retrieval; scrub back for the full talk" />
         <Photos items={[
           { src: "/images/chipt-stage-presentation.webp", alt: "Steven and teammates presenting ChiPT on stage at the AI Forge Showcase", caption: "Presenting ChiPT at the AI Forge Showcase", wide: true },
           { src: "/images/chipt-team-first-place.webp", alt: "The ChiPT team with their first-place award", caption: "First place, AI Forge Showcase" },

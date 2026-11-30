@@ -130,7 +130,7 @@ export const ZONES: Zone[] = [
     routes: [
       {
         org: "AI Forge — ChiPT", caseStudy: "/work/chipt/",
-        links: [{ label: "Poster (PDF)", href: "/papers/rag-chipt-poster.pdf" }, { label: "Presentation (video)", href: "https://vimeo.com/1179604296" }],
+        links: [{ label: "Poster (PDF)", href: "/papers/rag-chipt-poster.pdf" }, { label: "Presentation (video)", href: "https://vimeo.com/1179604296#t=3m25s" }],
         photos: [{ src: "/images/chipt-team-first-place.webp", alt: "The ChiPT team with their first-place award" }, { src: "/images/chipt-stage-presentation.webp", alt: "Presenting ChiPT on stage at the AI Forge Showcase" }],
         role: "Undergraduate Researcher · Co-developer",
         when: "Sept 2025 – May 2026",

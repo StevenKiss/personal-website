@@ -107,14 +107,15 @@ export function Artifact({ src, alt, caption, href }: { src: string; alt: string
 }
 
 /** An embedded Vimeo video, 16:9, lazy-loaded so it costs nothing until scrolled near. */
-export function Video({ id, title, caption }: { id: string; title: string; caption: string }) {
+export function Video({ id, title, caption, start }: { id: string; title: string; caption: string; start?: string }) {
+  const t = start ? `#t=${start}` : "";
   return (
     <figure className="cs-artifact cs-video" id="presentation">
       <div className="cs-video-frame">
-        <iframe src={`https://player.vimeo.com/video/${id}?dnt=1&title=0&byline=0&portrait=0`} title={title} loading="lazy"
+        <iframe src={`https://player.vimeo.com/video/${id}?dnt=1&title=0&byline=0&portrait=0${t}`} title={title} loading="lazy"
           allow="fullscreen; picture-in-picture; encrypted-media" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen />
       </div>
-      <figcaption>{caption} · <a href={`https://vimeo.com/${id}`} target="_blank" rel="noreferrer">Watch on Vimeo</a></figcaption>
+      <figcaption>{caption} · <a href={`https://vimeo.com/${id}${t}`} target="_blank" rel="noreferrer">Watch on Vimeo</a></figcaption>
     </figure>
   );
 }
