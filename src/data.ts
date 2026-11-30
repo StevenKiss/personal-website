@@ -50,7 +50,7 @@ export const ZONES: Zone[] = [
         grade: "5.9",
         bolts: [
           { n: "50 MHz", l: "ring-oscillator ASIC designed and simulated" },
-          { n: "4", l: "EDA tools learned: Verilog, Xschem, Netgen, OpenLane" },
+          { n: "3", l: "EDA tools learned: Xschem, Netgen, OpenLane" },
         ],
         pitches: [
           "Developed an application-specific integrated circuit (ASIC) for a transistor-based ring oscillator.",
@@ -130,7 +130,7 @@ export const ZONES: Zone[] = [
     routes: [
       {
         org: "AI Forge — ChiPT", caseStudy: "/work/chipt/",
-        links: [{ label: "Poster (PDF)", href: "/papers/rag-chipt-poster.pdf" }],
+        links: [{ label: "Poster (PDF)", href: "/papers/rag-chipt-poster.pdf" }, { label: "Presentation (video)", href: "https://vimeo.com/1179604296" }],
         photos: [{ src: "/images/chipt-team-first-place.webp", alt: "The ChiPT team with their first-place award" }, { src: "/images/chipt-stage-presentation.webp", alt: "Presenting ChiPT on stage at the AI Forge Showcase" }],
         role: "Undergraduate Researcher · Co-developer",
         when: "Sept 2025 – May 2026",
