@@ -212,8 +212,10 @@ function Header({ heli, onHeli, quality, onQuality }: { heli: boolean; onHeli: (
         {!heli && (
           <div className="gfx" role="group" aria-label="3D graphics quality" aria-describedby="gfx-help">
             <span className="gfx-label" aria-hidden="true">3D</span>
-            <button aria-pressed={quality === "high"} onClick={() => onQuality("high")}>Full</button>
-            <button aria-pressed={quality === "low"} onClick={() => onQuality("low")}>Lite</button>
+            <div className="gfx-track">
+              <button aria-pressed={quality === "high"} onClick={() => onQuality("high")}>Full</button>
+              <button aria-pressed={quality === "low"} onClick={() => onQuality("low")}>Lite</button>
+            </div>
             <div className="gfx-help" id="gfx-help" role="note">
               <strong>3D graphics</strong>
               <span><b>Full</b>: sharpest view, 14,000 trees, drifting cloud shadows and summit snow.</span>
