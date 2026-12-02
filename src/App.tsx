@@ -525,7 +525,7 @@ function BaseCamp() {
               <h2 id="basecamp-h">Off the clock</h2>
               <div className="about-row">
                 <img className="portrait" {...pic("/images/portrait-longs-peak.webp", "150px")} alt="Steven Kiss smiling in hiking gear with Longs Peak behind him" loading="lazy" />
-                <p>Hi, I'm Steven, and you just walked through my machine learning journey. A little more about me: I'm a born-and-raised Coloradan with a Hungarian dad who had me on skis before I could walk and on a mountain bike by third grade, a mom who went to IU (yes, Purdue's rival; we've made our peace with it), and a super smart older sister who has helped me along the way. I've always loved the mountains and the peace that comes from spending time outside in them.</p>
+                <p>Hi, I'm Steven, and you just walked through my machine learning journey. A little more about me: I'm a born-and-raised Coloradan with a Hungarian dad who had me on skis before I could walk and on a mountain bike by third grade, a mom who went to IU (yes, Purdue's rival; we've made our peace with it), and a super smart older sister who has always pushed me, and who I've loved pushing right back so we both keep getting better. I've always loved the mountains and the peace that comes from spending time outside in them.</p>
               </div>
             </div>
             <div className="gear">
