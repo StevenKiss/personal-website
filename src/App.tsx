@@ -207,7 +207,7 @@ function Header({ heli, onHeli, quality, onQuality }: { heli: boolean; onHeli: (
             <a href="#shira1">Experience</a>
             <a href="#summit">Summit</a>
             <a href="#crags">Projects</a>
-            <a href="#register">Papers</a>
+            <a href="#register">Papers/Posters</a>
             <a href="#coursework">Coursework</a>
             <a href="#basecamp">About</a>
           </nav>
@@ -448,7 +448,7 @@ function TrailRegister() {
       <div className="wrap">
         <div className="panel wide reveal">
           <div className="zone-head">
-            <span className="mono-label accent">PAPERS · MWEKA TRAIL · SIGNED IN ALONG THE WAY</span>
+            <span className="mono-label accent">PAPERS/POSTERS · MWEKA TRAIL · SIGNED IN ALONG THE WAY</span>
             <h2 id="register-h">Trail register</h2>
             <p className="muted">Papers and posters from research and coursework.</p>
           </div>
