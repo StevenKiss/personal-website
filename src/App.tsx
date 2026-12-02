@@ -204,7 +204,7 @@ function Header({ heli, onHeli, quality, onQuality }: { heli: boolean; onHeli: (
         </a>
         {!heli && (
           <nav aria-label="Sections" className="nav">
-            <a href="#shira1">The Climb</a>
+            <a href="#shira1">Experience</a>
             <a href="#summit">Summit</a>
             <a href="#crags">Projects</a>
             <a href="#register">Papers</a>
@@ -340,7 +340,7 @@ function ZoneStop({ zone, stop }: { zone: Zone; stop: number }) {
       <div className="wrap">
         <div className="panel zone-panel reveal">
           <div className="zone-head">
-            <span className="mono-label accent">{zone.camp} · {zone.alt}</span>
+            <span className="mono-label accent">EXPERIENCE · {zone.camp} · {zone.alt}</span>
             <h2 id={`${zone.id}-h`}>{zone.name}</h2>
             <p className="muted">{zone.blurb}</p>
           </div>
@@ -419,9 +419,9 @@ function SideCrags() {
       <div className="wrap">
         <div className="panel wide reveal">
           <div className="zone-head">
-            <span className="mono-label accent">DESCENT · MILLENNIUM CAMP · 12,959 FT</span>
+            <span className="mono-label accent">PROJECTS · DESCENT · MILLENNIUM CAMP · 12,959 FT</span>
             <h2 id="crags-h">Side crags</h2>
-            <p className="muted">Things I built for fun on rest days, graded like boulder problems: short, hard, and worth another try.</p>
+            <p className="muted">Things I built for fun on rest days, graded like boulder problems: short, hard, and worth another try. Internships and research are on the climb above: <a className="inline-link" href="#shira1" onClick={(e) => { e.preventDefault(); glideToStop(1); }}>see my experience ↑</a></p>
           </div>
           <div className="crag-grid">
             {CRAGS.map((c) => (
@@ -448,7 +448,7 @@ function TrailRegister() {
       <div className="wrap">
         <div className="panel wide reveal">
           <div className="zone-head">
-            <span className="mono-label accent">MWEKA TRAIL · SIGNED IN ALONG THE WAY</span>
+            <span className="mono-label accent">PAPERS · MWEKA TRAIL · SIGNED IN ALONG THE WAY</span>
             <h2 id="register-h">Trail register</h2>
             <p className="muted">Papers and posters from research and coursework.</p>
           </div>

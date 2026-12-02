@@ -363,3 +363,7 @@ main, .topbar, .altimeter { position: relative; z-index: 1; }
 .alt-read, .trailmap { background: rgba(8, 11, 24, 0.86); }
 /* keep the fixed 3D layer on its own compositor layer */
 .scene canvas { will-change: opacity; }
+
+/* In-text link back to the experience section (Projects intro). */
+.inline-link { color: var(--accent); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
+.inline-link:hover { color: var(--ink); }
