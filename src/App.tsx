@@ -362,7 +362,7 @@ function SideCrags() {
                 <p>{c.desc}</p>
                 <ul className="crag-points">{c.points.map((p) => <li key={p}>{p}</li>)}</ul>
                 <div className="rack">{c.rack.map((t) => <span key={t} className="chip sm">{t}</span>)}</div>
-                {c.href && <a className="paper-link" href={c.href} target="_blank" rel="noreferrer">View the code <span aria-hidden="true">↗</span></a>}
+                {c.href && <a className="paper-link" href={c.href} target="_blank" rel="noreferrer">{c.hrefLabel ?? "View the code"} <span aria-hidden="true">↗</span></a>}
                 {!c.href && c.private && <span className="mono-label muted crag-private">{c.private.toUpperCase()}</span>}
               </article>
             ))}

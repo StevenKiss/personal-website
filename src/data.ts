@@ -216,7 +216,7 @@ export const ZONES: Zone[] = [
   },
 ];
 
-export interface Crag { name: string; grade: string; when: string; desc: string; points: string[]; rack: string[]; href?: string; private?: string }
+export interface Crag { name: string; grade: string; when: string; desc: string; points: string[]; rack: string[]; href?: string; hrefLabel?: string; private?: string }
 export const CRAGS: Crag[] = [
   {
     name: "Rebalancer", grade: "V6", when: "Aug 2026 – Present",
@@ -238,6 +238,7 @@ export const CRAGS: Crag[] = [
       "Dashboard with drag-and-drop prompts, live submission stats, and CSV / JSON-tensor / PNG-ZIP exports.",
     ],
     rack: ["React 18", "TypeScript", "Firebase", "TanStack Query", "Tailwind"],
+    href: "https://doodlevault.steventkiss.com/try", hrefLabel: "Try drawing live",
   },
   {
     name: "Hanzi Practice App", grade: "V5", when: "Jan 2025 – Present",
@@ -248,6 +249,7 @@ export const CRAGS: Crag[] = [
       "Card flips, swipe-to-sort, shuffle and undo built with the Animated API.",
     ],
     rack: ["React Native", "Expo", "Firebase", "Flask", "Python"],
+    href: "https://vocab.steventkiss.com", hrefLabel: "Try the app live",
   },
   {
     name: "Shell Interpreter", grade: "V6", when: "Mar – Apr 2025",
