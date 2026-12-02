@@ -237,7 +237,7 @@ function Header({ heli, onHeli, quality, onQuality }: { heli: boolean; onHeli: (
 /* -------------------------------- hero -------------------------------- */
 /* "Start the drive": a slow, eased scroll so the jeep visibly drives up to Shira 1 instead of
    the browser's near-instant smooth scroll. Any wheel, touch or key press hands control back. */
-const DRIVE_MS = 3000;
+const DRIVE_MS = 4500;
 function driveTo(id: string) {
   const el = document.getElementById(id);
   if (!el) return;
@@ -248,9 +248,12 @@ function driveTo(id: string) {
     window.scrollTo({ top: end, behavior: "instant" as ScrollBehavior });
     return;
   }
-  const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+  // Speed up over the first quarter, cruise at a steady speed, ease into camp over the last
+  // quarter. (A cubic ease peaks at 3× the average speed mid-drive, which read as a lurch.)
+  const A = 0.25, ease = (t: number) =>
+    t < A ? (t * t) / (2 * A * (1 - A)) : t > 1 - A ? 1 - ((1 - t) * (1 - t)) / (2 * A * (1 - A)) : (t - A / 2) / (1 - A);
   let raf = 0;
-  const t0 = performance.now();
+  let t0 = 0;
   const stop = () => { cancelAnimationFrame(raf); for (const ev of ["wheel", "touchstart", "keydown"]) window.removeEventListener(ev, stop); };
   for (const ev of ["wheel", "touchstart", "keydown"]) window.addEventListener(ev, stop, { passive: true });
   const step = (now: number) => {
@@ -258,7 +261,15 @@ function driveTo(id: string) {
     window.scrollTo({ top: start + (end - start) * ease(t), behavior: "instant" as ScrollBehavior });
     if (t < 1) raf = requestAnimationFrame(step); else stop();
   };
-  raf = requestAnimationFrame(step);
+  // Decode the destination's photos first: lazy images otherwise decode the moment they scroll
+  // into view, which stalled a frame mid-drive. Wait at most ~300 ms, then go.
+  const imgs = Array.from(el.querySelectorAll("img"));
+  imgs.forEach((img) => { img.loading = "eager"; });
+  const ready = Promise.all(imgs.map((img) => img.decode().catch(() => {})));
+  Promise.race([ready, new Promise((r) => setTimeout(r, 300))]).then(() => {
+    t0 = performance.now();
+    raf = requestAnimationFrame(step);
+  });
 }
 const onDrive = (e: React.MouseEvent<HTMLAnchorElement>) => { e.preventDefault(); driveTo("shira1"); };
 

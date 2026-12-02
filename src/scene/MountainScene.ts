@@ -347,6 +347,13 @@ export class MountainScene {
     if (hi && !this.reduced) this.buildParticles();
     this.buildFixedPoses();
 
+    // Compile every material up front, including objects hidden at the start (the hiker, stars,
+    // particles). Otherwise the hiker's first appearance at the gate stalls a frame mid-drive.
+    const hidden: THREE.Object3D[] = [];
+    this.scene.traverse((o) => { if (!o.visible) { hidden.push(o); o.visible = true; } });
+    this.renderer.compile(this.scene, this.camera);
+    hidden.forEach((o) => { o.visible = false; });
+
     this.resize();
     window.addEventListener("resize", this.resize);
     document.addEventListener("visibilitychange", this.onVis);
@@ -879,10 +886,13 @@ export class MountainScene {
   private adaptResolution(dt: number) {
     const p = this.perf;
     p.warm += dt; if (p.warm < 1.2) return;
+    // Only judge speed over frames that are actually animating. Idle frames run at a deliberately
+    // low rate, and a window mixing them with the first moving frames looked "slow", so the
+    // resolution dropped (a resize hitch) right as a drive or scroll began.
+    if (this.idle) { p.t = 0; p.frames = 0; return; }
     p.t += dt; p.frames++;
     if (p.t < 1) return;
     const fps = p.frames / p.t; p.t = 0; p.frames = 0;
-    if (this.idle) return;  // only judge speed while actually animating
     const hi = this.quality === "high", floor = hi ? 0.75 : 0.65, want = hi ? 45 : 26, good = hi ? 58 : 30;
     if (fps < want && p.ratio > floor) { p.ratio = Math.max(floor, p.ratio - 0.15); this.renderer.setPixelRatio(p.ratio); this.resize(); }
     else if (fps >= good && p.ratio < p.maxRatio) { p.ratio = Math.min(p.maxRatio, p.ratio + 0.1); this.renderer.setPixelRatio(p.ratio); this.resize(); }
