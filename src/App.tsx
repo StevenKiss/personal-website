@@ -235,6 +235,33 @@ function Header({ heli, onHeli, quality, onQuality }: { heli: boolean; onHeli: (
 }
 
 /* -------------------------------- hero -------------------------------- */
+/* "Start the drive": a slow, eased scroll so the jeep visibly drives up to Shira 1 instead of
+   the browser's near-instant smooth scroll. Any wheel, touch or key press hands control back. */
+const DRIVE_MS = 3000;
+function driveTo(id: string) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  const pad = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+  const start = window.scrollY;
+  const end = Math.max(0, el.getBoundingClientRect().top + start - pad);
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || Math.abs(end - start) < 4) {
+    window.scrollTo({ top: end, behavior: "instant" as ScrollBehavior });
+    return;
+  }
+  const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+  let raf = 0;
+  const t0 = performance.now();
+  const stop = () => { cancelAnimationFrame(raf); for (const ev of ["wheel", "touchstart", "keydown"]) window.removeEventListener(ev, stop); };
+  for (const ev of ["wheel", "touchstart", "keydown"]) window.addEventListener(ev, stop, { passive: true });
+  const step = (now: number) => {
+    const t = Math.min(1, (now - t0) / DRIVE_MS);
+    window.scrollTo({ top: start + (end - start) * ease(t), behavior: "instant" as ScrollBehavior });
+    if (t < 1) raf = requestAnimationFrame(step); else stop();
+  };
+  raf = requestAnimationFrame(step);
+}
+const onDrive = (e: React.MouseEvent<HTMLAnchorElement>) => { e.preventDefault(); driveTo("shira1"); };
+
 function Hero({ onHeli }: { onHeli: () => void }) {
   return (
     <section className="stop hero" data-stop="0" aria-labelledby="hero-h">
@@ -252,14 +279,14 @@ function Hero({ onHeli }: { onHeli: () => void }) {
             <li><a href="#barranco"><b>1st</b> BME Research Symposium</a></li>
           </ul>
           <div className="cta-row">
-            <a className="cta primary" href="#shira1">Start the drive <span aria-hidden="true">↓</span></a>
+            <a className="cta primary" href="#shira1" onClick={onDrive}>Start the drive <span aria-hidden="true">↓</span></a>
             <button className="cta" onClick={onHeli}>Heli drop · Résumé</button>
             <a className="cta ghost" href="#summit">Get in touch</a>
           </div>
           <p className="footnote">I reached Uhuru Peak at 6:51 am on January 3, 2026, on the 7-day Lemosho route. This site retraces that climb camp by camp: one camp for each chapter of my career.</p>
         </div>
       </div>
-      <a className="scroll-cue" href="#shira1" aria-label="Scroll to start the climb"><span /></a>
+      <a className="scroll-cue" href="#shira1" onClick={onDrive} aria-label="Scroll to start the climb"><span /></a>
     </section>
   );
 }
