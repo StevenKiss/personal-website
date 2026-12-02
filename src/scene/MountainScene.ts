@@ -854,9 +854,15 @@ export class MountainScene {
         });
       }
     } else {
-      // after the summit: pull back to reveal the whole mountain, then circle it during the descent
-      const ang = 0.55 + (s - 6) * 0.5 + (this.reduced ? 0 : time * 0.01);
-      const orbit = { pos: v3(Math.cos(ang) * 300, 175 - (s - 6) * 22, Math.sin(ang) * 300 + 40), target: v3(0, this.toY(3600), 40) };
+      // after the summit: pull back to reveal the whole mountain, then follow the descent around it.
+      // The camera stays on the hiker's side of the mountain (it used to spin with time, and after a
+      // few minutes on the page the hiker was hidden behind the peak), with only a gentle sway.
+      const center = v3(0, this.toY(3600), 40);
+      const r = Math.hypot(actor.x - center.x, actor.z - center.z);
+      const toward = sstep(10, 40, r); // the hiker's direction is only meaningful once off the summit
+      const sway = this.reduced ? 0 : Math.sin(time * 0.06) * 0.12;
+      const ang = angLerp(0.55 + (s - 6) * 0.5, Math.atan2(actor.z - center.z, actor.x - center.x) + 0.2, toward) + sway;
+      const orbit = { pos: v3(Math.cos(ang) * 300, 175 - (s - 6) * 22, Math.sin(ang) * 300 + 40), target: center.clone().lerp(actor, 0.55 * toward) };
       const t = sstep(5.05, 5.9, s);
       pose = { pos: this.summitPose.pos.clone().lerp(orbit.pos, t), target: this.summitPose.target.clone().lerp(orbit.target, t) };
     }

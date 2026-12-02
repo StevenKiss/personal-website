@@ -646,10 +646,44 @@ function setTrailPos(p: TrailPos | null) { trailPos.v = p; trailPos.listeners.fo
 
 interface RouteData { camps: { id: string; label: string; x: number; z: number }[]; road: [number, number][]; ascent: [number, number][]; descent: [number, number][] }
 // which page section each camp on the map jumps to
-const CAMP_SECTION: Record<string, string> = {
-  londorossi: "main", gate: "shira1", shira1: "shira1", shira2: "shira2", lava: "barranco", barranco: "barranco",
-  karanga: "barafu", barafu: "barafu", stella: "summit", uhuru: "summit", millennium: "crags", mweka: "basecamp",
+// Map dots → the page stop where the 3D scene shows that camp (data-stop index). Pass-through
+// points (Lava Tower, Karanga) aren't dots: they have no stop of their own.
+const CAMP_STOP: Record<string, number> = {
+  londorossi: 0, shira1: 1, shira2: 2, barranco: 3, barafu: 4, uhuru: 5, millennium: 6, mweka: 9,
 };
+
+/** Glide to page stop i: the same scroll position the climb driver maps to s = i exactly. */
+function glideToStop(i: number) {
+  const el = document.querySelector<HTMLElement>(`[data-stop="${i}"]`);
+  if (!el) return;
+  const ih = window.innerHeight, r = el.getBoundingClientRect();
+  const max = document.documentElement.scrollHeight - ih;
+  const end = Math.max(0, Math.min(max, r.top + window.scrollY + Math.min(r.height, ih) * 0.5 - ih * 0.5));
+  const start = window.scrollY, dist = end - start;
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || Math.abs(dist) < 4) {
+    window.scrollTo({ top: end, behavior: "instant" as ScrollBehavior });
+    return;
+  }
+  // Scroll snap would pull a programmatic glide to the nearest camp mid-way: pause it while moving.
+  const root = document.documentElement, snap = root.style.scrollSnapType;
+  root.style.scrollSnapType = "none";
+  const ms = Math.min(2600, Math.max(900, 700 + Math.abs(dist) * 0.25));
+  const ease = (t: number) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
+  let raf = 0;
+  const t0 = performance.now();
+  const stop = () => {
+    cancelAnimationFrame(raf);
+    root.style.scrollSnapType = snap;
+    for (const ev of ["wheel", "touchstart", "keydown"]) window.removeEventListener(ev, stop);
+  };
+  for (const ev of ["wheel", "touchstart", "keydown"]) window.addEventListener(ev, stop, { passive: true });
+  const step = (now: number) => {
+    const t = Math.min(1, (now - t0) / ms);
+    window.scrollTo({ top: start + dist * ease(t), behavior: "instant" as ScrollBehavior });
+    if (t < 1) raf = requestAnimationFrame(step); else stop();
+  };
+  raf = requestAnimationFrame(step);
+}
 
 function TrailMap() {
   const [route, setRoute] = useState<RouteData | null>(null);
@@ -676,8 +710,7 @@ function TrailMap() {
     return () => { trailPos.listeners.delete(paint); };
   }, [geo]);
   if (!route || !geo) return null;
-  const go = (id: string) => { document.getElementById(CAMP_SECTION[id] ?? "main")?.scrollIntoView({ behavior: "smooth", block: "center" }); };
-  const major = ["londorossi", "shira1", "shira2", "lava", "barranco", "karanga", "barafu", "uhuru", "millennium", "mweka"];
+  const sectionId = (i: number) => document.querySelector<HTMLElement>(`[data-stop="${i}"]`)?.id || "main";
   return (
     <nav className="trailmap" aria-label="Trail map: jump to a camp">
       <span className="trailmap-title">LEMOSHO ROUTE</span>
@@ -688,8 +721,8 @@ function TrailMap() {
         <path d={geo.descent} className="tm-desc" pathLength={1} strokeDasharray="0 1" ref={desc} />
         <path d={geo.ascent} className="tm-todo" pathLength={1} />
         <path d={geo.ascent} className="tm-asc" pathLength={1} strokeDasharray="0 1" ref={asc} />
-        {route.camps.filter((c) => major.includes(c.id)).map((c) => (
-          <a key={c.id} href={`#${CAMP_SECTION[c.id]}`} onClick={(e) => { e.preventDefault(); go(c.id); }} aria-label={c.label}>
+        {route.camps.filter((c) => c.id in CAMP_STOP).map((c) => (
+          <a key={c.id} href={`#${sectionId(CAMP_STOP[c.id])}`} onClick={(e) => { e.preventDefault(); glideToStop(CAMP_STOP[c.id]); }} aria-label={c.label}>
             <title>{c.label}</title>
             <circle cx={c.x} cy={c.z} r={11} className="tm-hit" />
             <circle cx={c.x} cy={c.z} r={c.id === "uhuru" ? 5.5 : 4} className={`tm-camp${c.id === "uhuru" ? " summit" : ""}`} />
