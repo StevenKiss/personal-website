@@ -241,7 +241,7 @@ export const CRAGS: Crag[] = [
     href: "https://doodlevault.steventkiss.com/try", hrefLabel: "Try drawing live",
   },
   {
-    name: "Hanzi Practice App", grade: "V5", when: "Jan 2025 – Present",
+    name: "Hanzi Practice App", grade: "V5", when: "Dec 2024 – Mar 2025",
     desc: "A mobile app for Chinese learners at Purdue: personal flashcards, stroke-by-stroke writing practice, and vocab extraction.",
     points: [
       "HanziWriter stroke guidance with live feedback and progress tracking.",
