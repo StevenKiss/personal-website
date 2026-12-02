@@ -362,6 +362,18 @@ export class MountainScene {
   }
 
   setStop(s: number) { this.stop = Math.max(0, Math.min(STOP_COUNT - 1, s)); }
+
+  /** Journey distance at scroll stops 0, 0.55 (Morum drop-off) and 1 (Shira 1): lets "Start the drive" pace by distance. */
+  get routeStops() { return this.stopDist.slice(0, 3); }
+
+  /** During the automated drive, render at standard resolution so the GPU has headroom; restore afterwards. */
+  private motion = false;
+  setMotion(on: boolean) {
+    if (on === this.motion) return;
+    this.motion = on;
+    this.renderer.setPixelRatio(on ? Math.min(this.perf.ratio, 1) : this.perf.ratio);
+    this.resize();
+  }
   /** Jump straight to a stop with no fly-through (used for rendered stills). */
   jump(s: number) { this.setStop(s); this.sS = this.stop; this.camInit = false; }
   setPointer(x: number, y: number) { if (!this.reduced) this.pointer.set(x, y); }
@@ -776,7 +788,9 @@ export class MountainScene {
     this.terrainMat.uniforms.uAsc.value = onDescent ? 1 : Math.max(0, (d - R) / this.ascent.length);
     this.terrainMat.uniforms.uDesc.value = onDescent ? d / this.descent.length : 0;
     this.terrainMat.uniforms.uHiker.value.set(x, y, z);
-    return { actor: driving ? this.jeep.position.clone() : v3(x, y, z), driving };
+    // 0 on the open road → 1 once walking: blends the camera framing across the drop-off instead of cutting
+    const walkW = onDescent ? 1 : sstep(R - 8, R + 1, d);
+    return { actor: driving ? this.jeep.position.clone() : v3(x, y, z), driving, walkW };
   }
 
   private rigPose(actor: THREE.Vector3, r: Rig): Pose {
@@ -816,11 +830,14 @@ export class MountainScene {
     // one smoothed scroll value drives actors, lighting and camera together
     this.sS = this.reduced ? this.stop : lerp(this.sS, this.stop, 1 - Math.pow(0.003, dt));
     const s = this.sS;
-    const { actor, driving } = this.placeActors(s, dt);
+    const { actor, walkW } = this.placeActors(s, dt);
 
     let pose: Pose;
     if (s <= 5) {
-      const follow = driving ? DRIVE : CHASE;
+      const follow: Rig = {
+        yaw: angLerp(DRIVE.yaw, CHASE.yaw, walkW), dist: lerp(DRIVE.dist, CHASE.dist, walkW), height: lerp(DRIVE.height, CHASE.height, walkW),
+        ahead: lerp(DRIVE.ahead, CHASE.ahead, walkW), lift: lerp(DRIVE.lift, CHASE.lift, walkW),
+      };
       const n = Math.round(s), dist = Math.abs(s - n);
       if (n === 0) {
         const w = 1 - sstep(0.03, 0.4, s), chase = this.rigPose(actor, follow);
@@ -889,7 +906,7 @@ export class MountainScene {
     // Only judge speed over frames that are actually animating. Idle frames run at a deliberately
     // low rate, and a window mixing them with the first moving frames looked "slow", so the
     // resolution dropped (a resize hitch) right as a drive or scroll began.
-    if (this.idle) { p.t = 0; p.frames = 0; return; }
+    if (this.idle || this.motion) { p.t = 0; p.frames = 0; return; }
     p.t += dt; p.frames++;
     if (p.t < 1) return;
     const fps = p.frames / p.t; p.t = 0; p.frames = 0;

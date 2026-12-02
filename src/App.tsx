@@ -160,6 +160,8 @@ function SceneLayer({ quality, onSlow, jumpTo }: { quality: Quality; onSlow: () 
       .then((created) => {
         if (cancelled) { created.dispose(); return; }
         scene = created;
+        driveHooks.route = created.routeStops;
+        driveHooks.motion = (on) => created.setMotion(on);
         if (jumpTo !== undefined) scene.jump(jumpTo); else scene.setStop(climb.s);
         scene.onFirstFrame = () => setState("ready");
         scene.onSlow = () => slowRef.current();
@@ -172,6 +174,7 @@ function SceneLayer({ quality, onSlow, jumpTo }: { quality: Quality; onSlow: () 
     return () => {
       cancelled = true;
       climb.listeners.delete(onStop);
+      driveHooks.route = undefined; driveHooks.motion = undefined;
       window.removeEventListener("pointermove", onMove);
       scene?.dispose();
       setAltitude(null);
@@ -235,12 +238,16 @@ function Header({ heli, onHeli, quality, onQuality }: { heli: boolean; onHeli: (
 }
 
 /* -------------------------------- hero -------------------------------- */
-/* "Start the drive": a slow, eased scroll so the jeep visibly drives up to Shira 1 instead of
-   the browser's near-instant smooth scroll. Any wheel, touch or key press hands control back. */
+/* "Start the drive": an automated scroll from the trailhead to Shira 1.
+   It is paced by distance along the route, not by scroll pixels: the road takes 55% of the scroll
+   but 76% of the distance, so pixel pacing made the jeep race and then the hiker crawl, which read
+   as a lurch at the drop-off. Any wheel, touch or key press hands control back. */
 const DRIVE_MS = 4500;
+const driveHooks: { route?: number[]; motion?: (on: boolean) => void } = {};
 function driveTo(id: string) {
   const el = document.getElementById(id);
-  if (!el) return;
+  const stops = Array.from(document.querySelectorAll<HTMLElement>("[data-stop]"));
+  if (!el || stops.length < 2) return;
   const pad = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
   const start = window.scrollY;
   const end = Math.max(0, el.getBoundingClientRect().top + start - pad);
@@ -248,19 +255,43 @@ function driveTo(id: string) {
     window.scrollTo({ top: end, behavior: "instant" as ScrollBehavior });
     return;
   }
-  // Speed up over the first quarter, cruise at a steady speed, ease into camp over the last
-  // quarter. (A cubic ease peaks at 3× the average speed mid-drive, which read as a lurch.)
+
+  // scroll ↔ scene stop s, using the same section midpoints as useClimbDriver
+  const ih = window.innerHeight;
+  const mid = (e: HTMLElement) => { const r = e.getBoundingClientRect(); return r.top + window.scrollY + Math.min(r.height, ih) * 0.5; };
+  const m0 = mid(stops[0]), m1 = mid(stops[1]);
+  const sOfY = (y: number) => Math.min(1, Math.max(0, (y + ih * 0.5 - m0) / (m1 - m0)));
+  const yOfS = (s: number) => m0 + s * (m1 - m0) - ih * 0.5;
+  // stop s ↔ distance along the route (stops 0 → 0.55 → 1 sit at distances route[0..2])
+  const [d0, dR, d1] = driveHooks.route ?? [0, 0.55, 1];
+  const dOfS = (s: number) => (s <= 0.55 ? d0 + (s / 0.55) * (dR - d0) : dR + ((s - 0.55) / 0.45) * (d1 - dR));
+  const sOfD = (d: number) => (d <= dR ? (0.55 * (d - d0)) / (dR - d0 || 1) : 0.55 + (0.45 * (d - dR)) / (d1 - dR || 1));
+  const dStart = dOfS(sOfY(start)), dEnd = dOfS(sOfY(end));
+
+  // Speed up over the first quarter, cruise, ease into camp over the last quarter.
   const A = 0.25, ease = (t: number) =>
     t < A ? (t * t) / (2 * A * (1 - A)) : t > 1 - A ? 1 - ((1 - t) * (1 - t)) / (2 * A * (1 - A)) : (t - A / 2) / (1 - A);
   let raf = 0;
   let t0 = 0;
-  const stop = () => { cancelAnimationFrame(raf); for (const ev of ["wheel", "touchstart", "keydown"]) window.removeEventListener(ev, stop); };
+  // Scroll snap (styles.css) treats every programmatic step as a scroll that "ended" near a camp
+  // and pulls the page back to the snap point: that was the mid-drive stall and jump. Off while driving.
+  const root = document.documentElement;
+  const snap = root.style.scrollSnapType;
+  root.style.scrollSnapType = "none";
+  const stop = () => {
+    cancelAnimationFrame(raf);
+    root.style.scrollSnapType = snap;
+    driveHooks.motion?.(false);
+    for (const ev of ["wheel", "touchstart", "keydown"]) window.removeEventListener(ev, stop);
+  };
   for (const ev of ["wheel", "touchstart", "keydown"]) window.addEventListener(ev, stop, { passive: true });
   const step = (now: number) => {
     const t = Math.min(1, (now - t0) / DRIVE_MS);
-    window.scrollTo({ top: start + (end - start) * ease(t), behavior: "instant" as ScrollBehavior });
+    const y = t < 1 ? yOfS(sOfD(dStart + (dEnd - dStart) * ease(t))) : end;
+    window.scrollTo({ top: y, behavior: "instant" as ScrollBehavior });
     if (t < 1) raf = requestAnimationFrame(step); else stop();
   };
+  driveHooks.motion?.(true); // lighter rendering while moving (switched before the first moving frame)
   // Decode the destination's photos first: lazy images otherwise decode the moment they scroll
   // into view, which stalled a frame mid-drive. Wait at most ~300 ms, then go.
   const imgs = Array.from(el.querySelectorAll("img"));
