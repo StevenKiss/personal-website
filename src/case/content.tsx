@@ -95,12 +95,20 @@ const chipt: CaseStudy = {
         { n: "1st", l: "place, Purdue AI Forge Showcase ($1,000)" },
         { n: "96%", l: "document-level Recall@10 on 600+ generated test queries" },
         { n: "100+", l: "students using it in a live course" },
-        { n: "4", l: "FastAPI services: web app, AI answers, answer cache, knowledge base" },
+        { n: "90→98%", l: "document ingestion success after I batched vector inserts" },
       ]} />
 
       <Section id="challenge" kicker="THE CHALLENGE" title="Fast answers or trustworthy answers: pick one">
         <p>Students with a question either dig through slides and notes, which is accurate but slow, or ask a general-purpose chatbot, which is fast but can be confidently wrong and isn't tied to <em>their</em> course. Course staff, meanwhile, answer the same questions again and again.</p>
         <p>ChiPT's bet: let AI do the drafting and retrieval, and keep a human in the loop for anything that gets published.</p>
+        <p>The same idea works outside class. In the spring we also built a version for Purdue's Birck Nanotechnology Center, where a senior research engineer fields a steady stream of questions about fabrication workflows and chip design. Grounded, expert-checked answers there save his time and help keep expensive lithography equipment from being misused.</p>
+      </Section>
+
+      <Section id="timeline" kicker="TWO SEMESTERS" title="First make it measurable, then make it a product">
+        <Decisions items={[
+          { t: "Fall 2025: the retrieval engine", d: <>A RAG backend over CS 373's lecture notes: chunking, Qwen3 embeddings in Milvus, document-level ranking, and an automated benchmark that turned “does retrieval work?” into a recall curve we could improve.</> },
+          { t: "Spring 2026: a product people use", d: <>PDF ingestion, citations you can click to open, a database architecture that survives many users at once, multiple classes per deployment, instructor roster tools, and the poster and pitch that won the AI Forge Showcase.</> },
+        ]} />
       </Section>
 
       <Section id="approach" kicker="HOW IT WORKS" title="From a student's question to a verified, cited answer">
@@ -117,10 +125,13 @@ const chipt: CaseStudy = {
 
       <Section id="decisions" kicker="WHAT I BUILT" title="My part of a small team">
         <Decisions items={[
-          { t: "Ingestion and citations", d: <>PDF-to-Markdown conversion, semantic chunking and Milvus indexing that carry each document's ID all the way through retrieval and generation, so answers link to the exact source a student can open.</> },
-          { t: "Document-level ranking", d: <>Instead of stuffing loose chunks into the prompt, retrieved chunks are scored per document and the best documents become the context: more coherent, easier to cite.</> },
-          { t: "A retrieval benchmark", d: <>Generated 600+ questions from the course documents and checked whether the right document appears in the top K, turning “does retrieval work?” into a number we could improve.</> },
-          { t: "Classes, rosters and reliability", d: <>Multi-class knowledge bases, CSV and paste-in enrollment with deferred invites, plus batching, retries and thread-pool execution so long AI calls don't stall the app.</> },
+          { t: "One shared vector database", d: <>Each server worker was starting its own local Milvus instance, and with several running at once the system became unstable. I rebuilt the knowledge base around one shared Milvus instance with a separate collection per class: the concurrency crashes went away and each class's data stayed separate.</> },
+          { t: "From prototype to multi-class platform", d: <>The first version assumed a single course. I redesigned the database schema around classes, enrollments and course invites, migrated the existing data, and scoped every API route to a class, so one deployment can serve many instructors and courses with separate knowledge bases.</> },
+          { t: "PDFs in, cited answers out", d: <>Uploads now accept PDFs, converted to Markdown with marker-pdf so headings and lists survive chunking. Answers cite their sources as buttons that open the document beside the answer (PDF or Markdown), with a cleanup step that repairs malformed citation links from the model.</> },
+          { t: "Ingestion that finishes", d: <>Large uploads were timing out. Inserting vectors in safe batches with retries raised the share of course documents that ingest successfully from about 90% to 98% in our testing. I also fixed knowledge bases breaking depending on which teammate had started the server, a file-permission inheritance bug.</> },
+          { t: "Roster tools that can't half-fail", d: <>Role changes used to go out one request at a time, so a failure midway left the roster partly updated. Now pending changes are submitted together. Instructors can also paste a messy list of emails: the app extracts and de-duplicates them and enrolls students automatically when they sign up.</> },
+          { t: "Measuring retrieval (fall)", d: <>Generated 600+ questions from the course documents and checked whether the right document appears in the top K, plus document-level ranking so the model gets whole, coherent sources instead of loose chunks.</> },
+          { t: "The story on stage", d: <>I led the poster and slides for the Krenicki Center × AI Forge Showcase. For a general audience we reframed the use case from coursework to professional onboarding and led with the user's workflow instead of the internals. It placed first.</> },
         ]} />
       </Section>
 

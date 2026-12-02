@@ -142,9 +142,10 @@ export const ZONES: Zone[] = [
           { n: "100+", l: "students using it in a live course" },
         ],
         pitches: [
-          "Co-built ChiPT, a four-service FastAPI course Q&A platform with instructor-reviewed AI answers.",
-          "PDF-to-Markdown ingestion, semantic chunking, and Milvus vector search with clickable citations.",
-          "A self-improving loop: every approved answer is embedded back into the knowledge base.",
+          "Co-built ChiPT, a course Q&A platform where instructors review AI-drafted, source-cited answers before students see them.",
+          "Rebuilt its vector database around one shared Milvus instance with per-class collections, ending multi-worker crashes, and migrated the app to a multi-class platform.",
+          "Added PDF ingestion with click-to-open citations; batched vector inserts raised document ingestion success from 90% to 98%.",
+          "Led the poster and pitch that won first place at Purdue's AI Forge Showcase.",
         ],
         rack: ["FastAPI", "Milvus", "Qwen3 Embeddings", "RAG"],
       },
