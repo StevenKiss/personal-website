@@ -220,6 +220,17 @@ export const ZONES: Zone[] = [
 export interface Crag { name: string; grade: string; when: string; desc: string; points: string[]; rack: string[]; href?: string; hrefLabel?: string; private?: string }
 export const CRAGS: Crag[] = [
   {
+    name: "RepML", grade: "V6", when: "Nov – Dec 2026",
+    desc: "An adaptive gym for ML interview prep: seven skills, from LeetCode to ML system design, trained like muscle groups with a daily workout.",
+    points: [
+      "An adaptive coach picks each day's exercises from 4,000+ free problems, mixing new work with spaced review.",
+      "Strength, streaks, XP and skill trees, all derived from rated attempts, drive an anatomical body that grows.",
+      "Owner-only Firebase data with 100+ tests; the guest demo runs the real engine on sample data.",
+    ],
+    rack: ["React 19", "TypeScript", "Firebase", "Cloudflare Workers"],
+    href: "https://repml.steventkiss.com/guest", hrefLabel: "Try the guest demo",
+  },
+  {
     name: "Rebalancer", grade: "V6", when: "Aug 2026 – Present",
     desc: "Automates my dad's end-of-day trading strategy: a serverless worker that rebalances his brokerage position minutes before each market close. Live with real money since September 2026.",
     points: [
