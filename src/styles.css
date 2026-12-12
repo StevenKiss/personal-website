@@ -38,10 +38,10 @@ button { font: inherit; }
 
 /* ---------------- 3D scene layer ---------------- */
 .scene { position: fixed; inset: 0; z-index: 0; }
-.scene canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; transition: opacity 1.2s ease; }
+.scene canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; transition: opacity .45s ease; }
 .scene-ready canvas { opacity: 1; }
 .scene-fallback { position: absolute; inset: 0; background: radial-gradient(120% 80% at 70% 100%, #e48a5e 0%, #6e3f5c 30%, #1a2350 65%, #0b1026 100%); }
-.scene-ready .scene-fallback { opacity: 0; transition: opacity 1.2s ease; }
+.scene-ready .scene-fallback { opacity: 0; transition: opacity .45s ease .45s; }
 .scene-vignette { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, rgba(6,9,20,0.55) 0%, rgba(6,9,20,0.15) 45%, rgba(6,9,20,0) 70%), linear-gradient(0deg, rgba(6,9,20,0.35), rgba(6,9,20,0) 30%); }
 main, .topbar, .altimeter { position: relative; z-index: 1; }
 
@@ -367,3 +367,44 @@ main, .topbar, .altimeter { position: relative; z-index: 1; }
 /* In-text link back to the experience section (Projects intro). */
 .inline-link { color: var(--accent); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
 .inline-link:hover { color: var(--ink); }
+
+.jump{min-height:40px;padding:6px 12px;border-radius:8px;background:#16273c;color:white;border:1px solid #788493;font:500 14px var(--body);max-width:35vw}
+.trail-extra summary,.text-resume summary{cursor:pointer;color:var(--gold);padding:10px 0;font-weight:600}
+.text-resume{color:#172338;background:#fff;padding:16px 24px;margin:22px 0;border-radius:10px}
+.text-resume summary{color:#24364d}
+.text-resume h2,.text-resume h3{color:#172338;font-size:22px;margin:22px 0 8px}
+.text-resume ul{padding-left:24px;list-style:disc}
+.scene-fallback{background:linear-gradient(90deg,#081526ed,transparent),url('/sunrise.webp') 70% center/cover}
+@media(max-width:1150px){.site .altimeter,.site .trailmap{display:none}}
+@media(max-width:850px){
+.site .topbar-inner{display:grid;grid-template-columns:1fr auto;gap:8px}
+.site .brand{font-size:14px;letter-spacing:0}
+.site .jump{grid-row:2;width:100%;max-width:100%;min-width:0;padding:4px;font-size:13px}
+.site .gfx{justify-self:end}
+.site .heli{justify-self:end;letter-spacing:0;font-size:11px;min-height:40px}
+.site .heli svg{display:none}
+.site .stop{scroll-margin-top:44px;padding-block:60px}
+.site .hero{padding-top:42px}
+.site .scroll-cue{display:none}
+}
+@media(max-width:380px){.site .brand svg,.site .gfx-label{display:none}.site .heli{font-size:10px}.site .topbar-inner{gap:6px}}
+@media(prefers-reduced-motion:reduce){html{scroll-snap-type:none}}
+
+.site .hero{min-height:calc(100svh - 68px)}
+.site .hero h1{font-size:clamp(40px,7vw,104px);line-height:1.1}
+.site .hero-copy{gap:16px;max-width:580px}
+.site .hero .lede,.site .footnote,.site .tagline{text-shadow:0 2px 6px #081526}
+.site .scene-vignette{background:linear-gradient(90deg,#070e22e0,rgba(7,14,34,.56) 38%,transparent 73%)}
+@media(max-width:850px){
+.site .hero{min-height:calc(100svh - 96px);align-items:flex-end;padding:125px 0 36px}
+.site .hero h1{font-size:clamp(38px,12vw,70px)}
+.site .hero-copy{gap:12px}.site .hero .lede{font-size:16px}
+.site .hero-id .avatar{width:54px;height:54px}
+.site .hero .sign{font-size:10px;padding:6px 9px}
+.site .hero .cta{padding:10px 14px;font-size:14px}
+.site .scene-vignette{background:linear-gradient(transparent 15%,#060d2099 39%,#060d20f5)}
+.site .stop:not(.hero){padding-top:35svh;scroll-margin-top:-25svh}
+}
+
+.trailmap-title{display:block;white-space:nowrap;letter-spacing:.04em}
+@media(prefers-reduced-motion:reduce){.scene-ready .scene-fallback{transition:none}}

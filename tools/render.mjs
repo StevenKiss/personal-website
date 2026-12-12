@@ -1,7 +1,9 @@
-﻿import { createServer } from "vite";
+import { createServer } from "vite";
 import { createElement } from "react";
 import { renderToString } from "react-dom/server";
-import { readFile, writeFile } from "node:fs/promises";
+import { readFile, writeFile, rm } from "node:fs/promises";
+// Keep the original transcript out of the Pages artifact.
+await rm("dist/transcript/Steven-Kiss-Transcript.pdf", { force: true });
 const server = await createServer({
   server: { middlewareMode: true, hmr: false, watch: null },
   appType: "custom",

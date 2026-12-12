@@ -520,6 +520,8 @@ export class MountainScene {
     this.stars.renderOrder = -1; this.scene.add(this.stars);
   }
 
+  private readonly labelNdc = new THREE.Vector3();
+
   private buildClouds(layers: number) {
     // a cloud belt at the top of the forest (~2,700 m): the jeep drives up through it onto the Shira Plateau
     [[this.toY(2700), 0.0032, 0.62], [this.toY(3350), 0.0026, 0.4]].slice(0, layers).forEach(([y, scale, op]) => {
@@ -883,7 +885,17 @@ export class MountainScene {
     this.clouds.forEach((m) => (m.uniforms.uTime.value = time));
     if (this.particles) { this.particles.uniforms.uTime.value = time; this.particles.uniforms.uCam.value.copy(this.camera.position); }
     this.glows.forEach((g, n) => g.scale.setScalar(4.6 + Math.sin(time * 2 + n) * 0.6));
-    this.labels.forEach((l, id) => { const m = l.material as THREE.SpriteMaterial; m.opacity += ((labels.includes(id) ? 1 : 0) - m.opacity) * Math.min(1, dt * 6); l.visible = m.opacity > 0.02; });
+    // Fixed-size billboards need enough room for the whole name and altitude.
+    this.camera.updateMatrixWorld();
+    this.labels.forEach((l, id) => {
+      const m = l.material as THREE.SpriteMaterial;
+      const p = this.labelNdc.copy(l.position).project(this.camera);
+      const halfWidth = l.scale.x * this.camera.projectionMatrix.elements[0] / 2;
+      const fits = Math.abs(p.x) + halfWidth < .985 && p.y < .78 && p.y > -.94;
+      const target = fits && labels.includes(id) ? 1 : 0;
+      m.opacity += (target - m.opacity) * Math.min(1, dt * 6);
+      l.visible = m.opacity > .02;
+    });
     this.sky.position.copy(this.camera.position); this.stars.position.copy(this.camera.position);
 
     // live altimeter + trail map, ~10 updates a second (the page doesn't need more)

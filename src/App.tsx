@@ -1,6 +1,6 @@
 import { pic } from "./img";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { CONTACT, COURSE_GROUPS, CRAGS, GPA, HOBBIES, PAPERS, TRANSCRIPT_PDF, ZONES, type Route, type Zone } from "./data";
+import { CONTACT, COURSE_GROUPS, CRAGS, GPA, HOBBIES, PAPERS, ZONES, type Route, type Zone } from "./data";
 
 /* ------------------------------------------------------------------ */
 /*  Climb progress: one "stop" per section. Shared by the 3D scene      */
@@ -12,6 +12,8 @@ const emit = (s: number) => { climb.s = s; climb.listeners.forEach((l) => l(s));
 
 // Real Lemosho elevations (feet) and place names for each page stop.
 const STOP_ALT = [7380, 11844, 12631, 12795, 15331, 19341, 12959, 9800, 7200, 5381];
+const chapters = ["Trailhead", "MITRE & NSIC", "Kimberly-Clark", "ChiPT & TMIC", "Ibotta & MI.N.DS", "Summit & contact", "Projects", "Papers", "Coursework", "About"];
+const anchors = ["main", ...ZONES.map(z=>z.id), "summit", "crags", "register", "coursework", "basecamp"];
 const STOP_NAME = ["Londorossi Gate", "Shira 1 Camp", "Shira 2 Camp", "Barranco Camp", "Barafu Camp", "Uhuru Peak", "Millennium Camp", "Mweka Trail", "Rainforest", "Mweka Gate"];
 const ASCENT: Zone[] = ZONES; // Shira 1 → Barafu
 
@@ -43,9 +45,11 @@ function useClimbDriver(active: boolean) {
     };
     const on = () => { if (!raf) raf = requestAnimationFrame(measure); };
     measure();
+    const resize = new ResizeObserver(on);
+    resize.observe(document.body);
     window.addEventListener("scroll", on, { passive: true });
     window.addEventListener("resize", on);
-    return () => { window.removeEventListener("scroll", on); window.removeEventListener("resize", on); cancelAnimationFrame(raf); };
+    return () => { resize.disconnect(); window.removeEventListener("scroll", on); window.removeEventListener("resize", on); cancelAnimationFrame(raf); };
   }, [active]);
 }
 
@@ -99,7 +103,7 @@ function Site() {
   const toggleHeli = () => { setHeli((h) => !h); window.scrollTo(0, 0); };
   // Content renders after the browser's own hash jump, so honor deep links like /#summit ourselves.
   useEffect(() => {
-    const id = decodeURIComponent(location.hash.slice(1));
+    const id = location.hash.slice(1);
     if (id) document.getElementById(id)?.scrollIntoView({ behavior: "instant" as ScrollBehavior });
   }, []);
 
@@ -122,7 +126,7 @@ function Site() {
             </div>
           )}
           <main id="main">
-            <Hero onHeli={toggleHeli} />
+            <Hero />
             {ASCENT.map((z, i) => <ZoneStop key={z.id} zone={z} stop={i + 1} />)}
             <SummitStop onHeli={toggleHeli} />
             <SideCrags />
@@ -195,22 +199,18 @@ function Header({ heli, onHeli, quality, onQuality }: { heli: boolean; onHeli: (
   return (
     <header className="topbar">
       <div className="wrap topbar-inner">
-        <a href="#main" className="brand" onClick={heli ? onHeli : undefined}>
+        <a href="/" className="brand">
           <svg width="28" height="28" viewBox="0 0 34 34" aria-hidden="true">
             <path d="M2 30 L13 10 L18 17 L22 12 L32 30 Z" fill="none" stroke="#f2c46d" strokeWidth="2.2" strokeLinejoin="round" />
             <path d="M11 14 L13 10 L15.5 13.5" fill="none" stroke="#f3efe6" strokeWidth="2.2" strokeLinejoin="round" />
           </svg>
-          <span>STEVEN KISS</span>
+          <span>← Portfolio</span>
         </a>
         {!heli && (
-          <nav aria-label="Sections" className="nav">
-            <a href="#shira1">Experience</a>
-            <a href="#summit">Summit</a>
-            <a href="#crags">Projects</a>
-            <a href="#register">Papers/Posters</a>
-            <a href="#coursework">Coursework</a>
-            <a href="#basecamp">About</a>
-          </nav>
+          <select className="jump" value="" aria-label="Jump to a chapter" onChange={e=>{ const id=e.target.value; if(id) location.hash=id; }}>
+            <option value="" disabled>Jump to a chapter</option>
+            {chapters.map((label,i)=><option key={label} value={anchors[i]}>{label} · {STOP_NAME[i]}</option>)}
+          </select>
         )}
         {!heli && (
           <div className="gfx" role="group" aria-label="3D graphics quality" aria-describedby="gfx-help">
@@ -242,7 +242,7 @@ function Header({ heli, onHeli, quality, onQuality }: { heli: boolean; onHeli: (
    It is paced by distance along the route, not by scroll pixels: the road takes 55% of the scroll
    but 76% of the distance, so pixel pacing made the jeep race and then the hiker crawl, which read
    as a lurch at the drop-off. Any wheel, touch or key press hands control back. */
-const DRIVE_MS = 4500;
+const DRIVE_MS = 2800;
 const driveHooks: { route?: number[]; motion?: (on: boolean) => void } = {};
 function driveTo(id: string) {
   const el = document.getElementById(id);
@@ -304,7 +304,7 @@ function driveTo(id: string) {
 }
 const onDrive = (e: React.MouseEvent<HTMLAnchorElement>) => { e.preventDefault(); driveTo("shira1"); };
 
-function Hero({ onHeli }: { onHeli: () => void }) {
+function Hero() {
   return (
     <section className="stop hero" data-stop="0" aria-labelledby="hero-h">
       <div className="wrap">
@@ -313,19 +313,15 @@ function Hero({ onHeli }: { onHeli: () => void }) {
             <img className="avatar" src="/images/avatar.webp" alt="Steven Kiss" width="96" height="96" />
             <span className="sign">LONDOROSSI GATE · 7,380 FT · LEMOSHO ROUTE</span>
           </div>
-          <h1 id="hero-h">Steven Kiss</h1>
-          <p className="tagline">Machine learning engineer &amp; researcher</p>
-          <p className="lede">I fine-tune LLMs into recommenders, build retrieval systems people actually use, and research how language models build knowledge. BS/MS Computer Science at Purdue.</p>
-          <ul className="proof" aria-label="Highlights">
-            <li><a href="#barranco"><b>1st</b> AI Forge Showcase</a></li>
-            <li><a href="#barranco"><b>1st</b> BME Research Symposium</a></li>
-          </ul>
+          <h1 id="hero-h">Kilimanjaro</h1>
+          <p className="tagline">Seven days to Uhuru Peak</p>
+          <p className="lede">I’m Steven Kiss. On January 3, 2026, I reached the summit at 6:51 am. Follow my route from the rainforest to the crater rim, with a chapter of my career at each camp.</p>
           <div className="cta-row">
             <a className="cta primary" href="#shira1" onClick={onDrive}>Start the drive <span aria-hidden="true">↓</span></a>
-            <button className="cta" onClick={onHeli}>Heli drop · Résumé</button>
-            <a className="cta ghost" href="#summit">Get in touch</a>
+
+            <a className="cta ghost" href="#summit">Jump to summit</a>
           </div>
-          <p className="footnote">I reached Uhuru Peak at 6:51 am on January 3, 2026, on the 7-day Lemosho route. This site retraces that climb camp by camp: one camp for each chapter of my career.</p>
+          <p className="footnote">Scroll to travel the route or jump directly to a chapter.</p>
         </div>
       </div>
       <a className="scroll-cue" href="#shira1" onClick={onDrive} aria-label="Scroll to start the climb"><span /></a>
@@ -368,6 +364,7 @@ function RouteCard({ r }: { r: Route }) {
       <div className="bolts">
         {r.bolts.map((b) => <div key={b.l} className="bolt"><span className="bolt-n">{b.n}</span><span className="bolt-l">{b.l}</span></div>)}
       </div>
+      <details className="trail-extra"><summary>Work &amp; tools</summary>
       <ul className="pitches">{r.pitches.map((p) => <li key={p}>{p}</li>)}</ul>
       <div className="rack"><span className="mono-label muted">RACK</span>{r.rack.map((t) => <span key={t} className="chip">{t}</span>)}</div>
       {r.photos && (
@@ -375,6 +372,7 @@ function RouteCard({ r }: { r: Route }) {
           {r.photos.map((p) => <a key={p.src} href={p.src} target="_blank" rel="noreferrer"><img {...pic(p.src, "(min-width: 1100px) 230px, 45vw")} alt={p.alt} loading="lazy" /></a>)}
         </div>
       )}
+      </details>
       {(r.caseStudy || r.links) && (
         <div className="route-links">
           {r.caseStudy && <a className="case-link" href={r.caseStudy}>Read the case study <span aria-hidden="true">→</span></a>}
@@ -394,7 +392,7 @@ function SummitStop({ onHeli }: { onHeli: () => void }) {
         <div className="panel summit-panel reveal">
           <span className="sign">JAN 3, 2026 · 6:51 AM · UHURU PEAK · 19,341 FT</span>
           <h2 id="summit-h">Sunrise at the top. <span className="dim">For now.</span></h2>
-          <p className="lede">We left Barafu around midnight, walked the crater rim past Stella Point, and reached Uhuru at 6:51 am as the sun came up over Mawenzi. Every summit is a camp for the next one. I'm looking for a Summer 2027 machine learning or research internship. My experience spans LLM fine-tuning, recommender systems, retrieval and RAG, knowledge graphs, and medical imaging.</p>
+          <p className="lede">We left Barafu around midnight, walked the crater rim past Stella Point, and reached Uhuru at 6:51 am as the sun came up over Mawenzi. Every summit is a camp for the next one. My experience spans LLM fine-tuning, recommender systems, retrieval and RAG, knowledge graphs, and medical imaging.</p>
           <div className="cta-row">
             <a className="cta primary" href={`mailto:${CONTACT.email}`}>Email me</a>
             <a className="cta" href={CONTACT.linkedin} target="_blank" rel="noreferrer">LinkedIn</a>
@@ -429,8 +427,9 @@ function SideCrags() {
                 <div className="crag-head"><h3>{c.name}</h3><span className="v-chip">{c.grade}</span></div>
                 <span className="mono-label muted">{c.when}</span>
                 <p>{c.desc}</p>
-                <ul className="crag-points">{c.points.map((p) => <li key={p}>{p}</li>)}</ul>
+                <details className="trail-extra"><summary>Implementation</summary><ul className="crag-points">{c.points.map((p) => <li key={p}>{p}</li>)}</ul>
                 <div className="rack">{c.rack.map((t) => <span key={t} className="chip sm">{t}</span>)}</div>
+                </details>
                 {c.href && <a className="paper-link" href={c.href} target="_blank" rel="noreferrer">{c.hrefLabel ?? "View the code"} <span aria-hidden="true">↗</span></a>}
                 {!c.href && c.private && <span className="mono-label muted crag-private">{c.private.toUpperCase()}</span>}
               </article>
@@ -481,9 +480,8 @@ function TrainingLog() {
           </div>
           <div className="gpa-row">
             <div className="gpa"><span className="gpa-n">{GPA}</span><span className="mono-label muted">CUMULATIVE GPA</span></div>
-            <a className="cta" href={TRANSCRIPT_PDF} target="_blank" rel="noreferrer">View full transcript (PDF)</a>
           </div>
-          <div className="course-groups">
+          <details className="trail-extra"><summary>Explore course grades</summary><div className="course-groups">
             {COURSE_GROUPS.map((g) => (
               <div key={g.name} className="course-group">
                 <h3>{g.name}</h3>
@@ -501,7 +499,7 @@ function TrainingLog() {
                 </ul>
               </div>
             ))}
-          </div>
+          </div></details>
         </div>
       </div>
     </section>
@@ -570,7 +568,7 @@ function BaseCamp() {
           <a className="mono-label" href="#main">↑ Back to the trailhead</a>
           <p className="credit">
             Terrain &amp; satellite imagery: <a href="https://skfb.ly/6UsZJ" target="_blank" rel="noreferrer">“Mount Kilimanjaro, Tanzania, Africa 3D”</a> by Nate Loper,
-            licensed under <a href="http://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a>. Adapted into a height map with a procedural extension of the lower slopes.
+            licensed under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a>. Adapted into a height map with a procedural extension of the lower slopes.
           </p>
         </div>
       </footer>
@@ -621,7 +619,7 @@ function Resume() {
       <div className="resume-inner">
         <div className="resume-bar">
           <div className="stack-10">
-            <span className="mono-label brown">HELI DROP · LAST UPDATED {UPDATED.toUpperCase()}</span>
+            <span className="mono-label brown">HELI DROP · STEVEN KISS</span>
             <h1>Résumé</h1>
           </div>
           <div className="resume-actions">
@@ -630,6 +628,11 @@ function Resume() {
             <a className="r-btn" href={`mailto:${CONTACT.email}`}>Email me</a>
           </div>
         </div>
+        <details className="text-resume"><summary>Read as text</summary>
+          <h2>Steven Kiss</h2><p>Purdue University · BS/MS Computer Science · {GPA} GPA</p>
+          {ZONES.flatMap(z=>z.routes).reverse().map(r=><article key={r.org}><h3>{r.org} · {r.role}</h3><p>{r.when} · {r.where}</p><ul>{r.pitches.map(t=><li key={t}>{t}</li>)}</ul></article>)}
+          <h2>Projects</h2>{CRAGS.map(c=><p key={c.name}><b>{c.name}</b> · {c.desc}</p>)}
+        </details>
         <a className="resume-sheet" href={RESUME_PDF} target="_blank" rel="noreferrer">
           <img src="/resume/resume.webp" width="1870" height="2420"
             alt="Steven Kiss résumé: BS/MS Computer Science at Purdue; Ibotta ML intern; Kimberly-Clark data science intern; research at MI.N.DS, AI Forge and TMIC labs. Open the PDF for the full text." />
@@ -667,7 +670,7 @@ function glideToStop(i: number) {
   // Scroll snap would pull a programmatic glide to the nearest camp mid-way: pause it while moving.
   const root = document.documentElement, snap = root.style.scrollSnapType;
   root.style.scrollSnapType = "none";
-  const ms = Math.min(2600, Math.max(900, 700 + Math.abs(dist) * 0.25));
+  const ms = Math.min(1500, Math.max(520, 400 + Math.abs(dist) * 0.18));
   const ease = (t: number) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
   let raf = 0;
   const t0 = performance.now();
@@ -686,6 +689,7 @@ function glideToStop(i: number) {
 }
 
 function TrailMap() {
+  const [chapter, setChapter] = useState("");
   const [route, setRoute] = useState<RouteData | null>(null);
   const me = useRef<SVGCircleElement>(null), asc = useRef<SVGPathElement>(null), desc = useRef<SVGPathElement>(null);
   useEffect(() => { fetch(`${import.meta.env.BASE_URL}terrain/route.json`).then((r) => r.json()).then(setRoute).catch(() => {}); }, []);
@@ -713,8 +717,8 @@ function TrailMap() {
   const sectionId = (i: number) => document.querySelector<HTMLElement>(`[data-stop="${i}"]`)?.id || "main";
   return (
     <nav className="trailmap" aria-label="Trail map: jump to a camp">
-      <span className="trailmap-title">LEMOSHO ROUTE</span>
-      <svg viewBox={geo.view} role="img" aria-label="Map of the route up Kilimanjaro">
+      <span className="trailmap-title">{chapter || "LEMOSHO ROUTE"}</span>
+      <svg viewBox={geo.view} role="group" aria-label="Map of the route up Kilimanjaro">
         <circle cx={0} cy={0} r={13} className="tm-crater" />
         <path d={geo.road} className="tm-road" />
         <path d={geo.descent} className="tm-todo" pathLength={1} />
@@ -722,8 +726,10 @@ function TrailMap() {
         <path d={geo.ascent} className="tm-todo" pathLength={1} />
         <path d={geo.ascent} className="tm-asc" pathLength={1} strokeDasharray="0 1" ref={asc} />
         {route.camps.filter((c) => c.id in CAMP_STOP).map((c) => (
-          <a key={c.id} href={`#${sectionId(CAMP_STOP[c.id])}`} onClick={(e) => { e.preventDefault(); glideToStop(CAMP_STOP[c.id]); }} aria-label={c.label}>
-            <title>{c.label}</title>
+          <a key={c.id} href={`#${sectionId(CAMP_STOP[c.id])}`} onClick={(e) => { e.preventDefault(); glideToStop(CAMP_STOP[c.id]); }} onMouseEnter={() => setChapter(chapters[CAMP_STOP[c.id]])} onMouseLeave={() => setChapter("")}
+            onFocus={() => setChapter(chapters[CAMP_STOP[c.id]])} onBlur={() => setChapter("")}
+            aria-label={chapters[CAMP_STOP[c.id]]+" · "+c.label}>
+            <title>{chapters[CAMP_STOP[c.id]]} · {c.label}</title>
             <circle cx={c.x} cy={c.z} r={11} className="tm-hit" />
             <circle cx={c.x} cy={c.z} r={c.id === "uhuru" ? 5.5 : 4} className={`tm-camp${c.id === "uhuru" ? " summit" : ""}`} />
           </a>

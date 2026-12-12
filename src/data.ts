@@ -6,7 +6,6 @@ export const CONTACT = {
   github: "https://github.com/StevenKiss",
 };
 
-export const TRANSCRIPT_PDF = "/transcript/Steven-Kiss-Transcript.pdf";
 
 export interface Bolt { n: string; l: string }
 export interface Route {
@@ -232,14 +231,14 @@ export const CRAGS: Crag[] = [
   },
   {
     name: "Rebalancer", grade: "V6", when: "Aug 2026 – Present",
-    desc: "Automates my dad's end-of-day trading strategy: a serverless worker that rebalances his brokerage position minutes before each market close. Live with real money since September 2026.",
+    desc: "A serverless worker that rebalances my dad’s brokerage position just before market close. Live since September 2026.",
     points: [
       "Practice and live modes share one pipeline right up to the order boundary, so every live trade follows a path that already ran clean in practice.",
       "Fail-closed by design: each order is submitted at most once, and any ambiguous result stops for manual review instead of retrying.",
       "Live trading sits behind MFA-gated access, account allowlists, size limits and an emergency stop, with 180+ tests.",
     ],
     rack: ["Python", "Cloudflare Workers", "Durable Workflows", "D1", "Schwab API"],
-    private: "Private · handles real money",
+    private: "Private repository",
   },
   {
     name: "DoodleVault", grade: "V5", when: "Mar – Jul 2025",
