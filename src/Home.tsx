@@ -1,3 +1,5 @@
+import { Practice, Sketch } from "./Samples";
+import { Ascent } from "./Ascent";
 import { useState, useRef, useEffect } from "react";
 import {
   CONTACT,
@@ -144,7 +146,7 @@ function Intro() {
           <a href="/climb/" className="summit">
             <Icon name="mountain" />
             <span>
-              Climb Kilimanjaro<small>Interactive 3D journey</small>
+              Climb Kilimanjaro<small>My summit · Jan 3, 2026 · 3D</small>
             </span>
             <Icon />
           </a>
@@ -209,14 +211,20 @@ const work = [
     "I designed and simulated a 50 MHz ring oscillator and mentored a colleague in chip design and verification.",
   ],
 ];
-function Work({ entry: [name, summary] }: { entry: string[] }) {
+function Work({
+  entry: [name, summary],
+  id,
+}: {
+  entry: string[];
+  id?: string;
+}) {
   const r = routes.find((x) => x.org === name)!;
   const roles =
     name === "Kimberly-Clark"
       ? [r, routes.find((x) => x.org.includes("×"))!]
       : [r];
   return (
-    <article className="job">
+    <article id={id} className="job">
       <div>
         <h3>{r.org}</h3>
         {roles.map((x) => (
@@ -239,6 +247,11 @@ function Work({ entry: [name, summary] }: { entry: string[] }) {
           {r.caseStudy && (
             <a href={r.caseStudy}>
               Case study <Icon />
+            </a>
+          )}
+          {r.caseStudy && (
+            <a href={r.caseStudy + "#approach"}>
+              Try example <Icon />
             </a>
           )}
           {r.links?.map((x) => (
@@ -301,7 +314,15 @@ function Project({ project: c, image }: { project: Crag; image?: string }) {
           <small>{c.private}</small>
         )}
         <details>
-          <summary>How it works</summary>
+          <summary>
+            {image === "rep"
+              ? "Try a workout"
+              : image === "doodle"
+                ? "Try the drawing grid"
+                : "How it works"}
+          </summary>
+          {image === "rep" && <Practice />}
+          {image === "doodle" && <Sketch />}
           <ul>
             {c.points.map((p) => (
               <li key={p}>{p}</li>
@@ -410,10 +431,19 @@ export default function Home() {
               Full résumé <Icon name="out" />
             </a>
           </div>
-          {work.slice(0, 4).map((entry) => (
-            <Work key={entry[0]} entry={entry} />
-          ))}
-          <details className="more">
+          <div className="journey-layout">
+            <Ascent />
+            <div className="route-jobs">
+              {work.slice(0, 4).map((entry, i) => (
+                <Work
+                  key={entry[0]}
+                  entry={entry}
+                  id={["ibotta", "minds", "chipt", "tmic"][i]}
+                />
+              ))}
+            </div>
+          </div>
+          <details id="earlier" className="more">
             <summary>
               Earlier experience · Kimberly-Clark, NSIC &amp; MITRE
             </summary>
@@ -423,6 +453,7 @@ export default function Home() {
           </details>
         </section>
         <section id="projects" className="frame">
+          <span className="marker">Base camp · 01</span>
           <h2>Projects</h2>
           <div className="projects">
             {[0, 2, 1, 3].map((n, i) => (
@@ -443,6 +474,7 @@ export default function Home() {
           </details>
         </section>
         <section className="frame" id="research">
+          <span className="marker">Field notes · 02</span>
           <h2>Papers &amp; posters</h2>
           {PAPERS.map((p, i) => (
             <a className="paper" href={p.href} key={p.title}>
@@ -492,6 +524,7 @@ export default function Home() {
           </div>
         </section>
         <section className="frame" id="about">
+          <span className="marker">Off the trail · 03</span>
           <h2>Beyond the lab</h2>
           <Gallery />
         </section>

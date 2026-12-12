@@ -76,6 +76,11 @@ try {
       await p.locator(".job summary").nth(1).click();
       await p.locator(".explorer button").last().click();
       assert.match(await p.locator(".explorer b").innerText(), /Robotics/);
+      await p.getByText("Try a workout").click();
+      await p.getByText("Complete exercise").click();
+      await p.getByText("Try the drawing grid").click();
+      await p.getByRole("button", { name: "Sample", exact: true }).click();
+      assert.ok((await p.locator(".sample rect").count()) > 0);
       await p.locator("#projects .more > summary").click();
       await p.locator(".photo button").last().click();
       await p.locator(".choices button").last().click();
@@ -98,6 +103,7 @@ try {
           .evaluate((e) => e.getBoundingClientRect().top),
       ) < 160,
     );
+    if (id !== "tmic") await p.locator(".explorer select").selectOption("1");
     await p.locator(".explorer button").last().click();
     assert.equal(
       await p.locator(".explorer button").last().getAttribute("aria-pressed"),

@@ -648,7 +648,7 @@ export class MountainScene {
   private buildActors() {
     const box = (w: number, h: number, d: number) => { const g = new THREE.BoxGeometry(w, h, d).toNonIndexed(); g.computeVertexNormals(); return g; };
     const jeep = new THREE.Group();
-    const khaki = this.litMat("#8a9150"), dark = this.litMat("#1d2530"), tire = this.litMat("#202020"), rack = this.litMat("#3b3b36"), light = this.litMat("#fff2c4", { uGlow: { value: 0.6 }, uGlowColor: { value: col("#ffe9b0") } });
+    const khaki = this.litMat("#bd9540", { uGlow: { value: 0.14 }, uGlowColor: { value: col("#ffb552") } }), dark = this.litMat("#1d2530"), tire = this.litMat("#202020"), rack = this.litMat("#3b3b36"), light = this.litMat("#fff2c4", { uGlow: { value: 0.6 }, uGlowColor: { value: col("#ffe9b0") } });
     const body = new THREE.Mesh(box(1.25, 0.6, 2.5), khaki); body.position.y = 0.72;
     const cabin = new THREE.Mesh(box(1.18, 0.55, 1.35), khaki); cabin.position.set(0, 1.28, -0.35);
     const glass = new THREE.Mesh(box(1.2, 0.36, 1.37), dark); glass.position.set(0, 1.32, -0.35);
@@ -656,6 +656,12 @@ export class MountainScene {
     const spare = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 0.18, 10).rotateX(Math.PI / 2), tire); spare.position.set(0, 0.9, -1.36);
     const l1 = new THREE.Mesh(box(0.22, 0.14, 0.05), light); l1.position.set(0.42, 0.82, 1.26);
     const l2 = l1.clone(); l2.position.x = -0.42;
+    const tail = this.litMat("#e94722", { uGlow: {value: 1}, uGlowColor: {value: col("#ff3717")} });
+    for (const x of [-0.49, 0.49]) {
+      const lamp = new THREE.Mesh(box(0.18, 0.13, 0.06), tail);
+      lamp.position.set(x, 0.78, -1.26);
+      jeep.add(lamp);
+    }
     jeep.add(body, cabin, glass, roof, spare, l1, l2);
     for (const [x, z] of [[0.62, 0.85], [-0.62, 0.85], [0.62, -0.8], [-0.62, -0.8]]) {
       const w = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.34, 0.24, 10).rotateZ(Math.PI / 2), tire); w.position.set(x, 0.34, z); this.wheels.push(w); jeep.add(w);
@@ -663,7 +669,7 @@ export class MountainScene {
     jeep.scale.setScalar(1.5); this.jeep = jeep; this.scene.add(jeep);
 
     const hiker = new THREE.Group();
-    const jacket = this.litMat("#d9542b"), pants = this.litMat("#2c3340"), skin = this.litMat("#d9a77e"), pack = this.litMat("#2f4a3a"), hat = this.litMat("#f2c46d"), poleM = this.litMat("#bfc4c9");
+    const jacket = this.litMat("#d9542b"), pants = this.litMat("#2c3340"), skin = this.litMat("#d9a77e"), pack = this.litMat("#e56b31", { uGlow: { value: 0.25 }, uGlowColor: { value: col("#ff832e") } }), hat = this.litMat("#f2c46d"), poleM = this.litMat("#bfc4c9");
     const torso = new THREE.Mesh(box(0.46, 0.62, 0.3), jacket); torso.position.y = 1.08;
     const bag = new THREE.Mesh(box(0.42, 0.62, 0.26), pack); bag.position.set(0, 1.14, -0.27);
     const roll = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.46, 8).rotateZ(Math.PI / 2), hat); roll.position.set(0, 1.5, -0.27);
@@ -706,14 +712,16 @@ export class MountainScene {
    * Framing: whatever the camera looks at (the hiker, the jeep, a camp) lands in the part of the screen
    * that text never covers: right of the content column and in the upper half on desktop, the upper third on phones.
    */
-  private resize = () => {
-    const w = window.innerWidth, h = window.innerHeight;
+  paused = false;
+  resize = () => {
+    const box = this.renderer.domElement.parentElement;
+    const w = box?.clientWidth || window.innerWidth, h = box?.clientHeight || window.innerHeight;
     this.renderer.setSize(w, h, false);
     this.camera.aspect = w / h;
     const desk = w > 960;
     const panelRight = desk ? 108 + Math.min(1000, w * 0.58) : 0;      // matches the CSS width of the camp panels
     const cx = desk ? Math.min(0.84, (panelRight + w) / 2 / w) : 0.5;     // horizontal focus (0..1 from the left)
-    const cy = desk ? 0.42 : 0.3;                                         // vertical focus (0..1 from the top)
+    const cy = desk || box?.classList.contains("terrain") ? 0.42 : 0.3;                                         // vertical focus (0..1 from the top)
     const sx = Math.max(0, (2 * cx - 1) * w), sy = Math.max(0, (1 - 2 * cy) * h);
     this.camera.setViewOffset(w + sx, h + sy, 0, sy, w, h);
     this.camera.updateProjectionMatrix();
@@ -818,6 +826,7 @@ export class MountainScene {
   private loop = () => {
     if (!this.running) return;
     this.raf = requestAnimationFrame(this.loop);
+    if (this.paused) return;
     const now = performance.now();
     // Frame pacing: full speed while you scroll or move the mouse; a gentle idle rate otherwise
     // (enough for drifting clouds and swaying trees). Lite mode caps at ~30 fps.

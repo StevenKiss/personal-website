@@ -1,0 +1,219 @@
+.journey-layout {
+  display: grid;
+  grid-template-columns: 1fr 46%;
+  align-items: start;
+  gap: 5%;
+}
+.ascent {
+  position: sticky;
+  top: 100px;
+  grid-column: 2;
+  grid-row: 1;
+  min-width: 0;
+}
+.terrain {
+  background:
+    linear-gradient(0deg, #071428 0%, transparent 48%),
+    url("/sunrise.webp") 84% center/cover;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  height: clamp(340px, 65svh, 680px);
+  border-radius: 22px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  color: white;
+}
+.terrain canvas,
+.terrain:after {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  width: 100%;
+  z-index: -2;
+}
+.terrain:after {
+  content: "";
+  z-index: -1;
+  background: linear-gradient(
+    #041327ab,
+    transparent 23%,
+    transparent 58%,
+    #041327fa
+  );
+}
+.trail-caption,
+.trail-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.trail-caption {
+  font-size: 13px;
+  color: #43526a;
+  padding: 12px 3px;
+}
+.trail-caption a {
+  font-size: 14px;
+  color: #914100;
+}
+.trail-heading,
+.trail-info {
+  padding: 20px 24px;
+  font: 600 12px var(--mono);
+  letter-spacing: 0.06em;
+}
+.trail-heading button {
+  color: white;
+  background: #081526e8;
+  border: 1px solid #ffffff77;
+  border-radius: 22px;
+  padding: 10px 15px;
+}
+.trail-info span,
+.trail-heading button:hover {
+  color: #ffca83;
+}
+.trail-info strong {
+  display: block;
+  font:
+    650 28px "Inter Variable",
+    sans-serif;
+  letter-spacing: -0.035em;
+  margin: 5px 0;
+}
+.waypoints {
+  display: flex;
+  justify-content: space-between;
+  position: relative;
+}
+.waypoints:before {
+  position: absolute;
+  content: "";
+  inset: 50% 16px auto;
+  border-top: 1px dashed #fff9;
+}
+.waypoints a {
+  position: relative;
+  width: 32px;
+  height: 36px;
+  justify-content: center;
+}
+.waypoints a:after {
+  content: "";
+  width: 9px;
+  height: 9px;
+  background: #10223a;
+  border: 2px solid #fff;
+  border-radius: 50%;
+}
+.waypoints a:hover:after,
+.waypoints [aria-current]:after {
+  background: #ffaf55;
+  box-shadow: 0 0 0 5px #ffaf5533;
+  border-color: #ffaf55;
+}
+.route-jobs {
+  grid-row: 1;
+  grid-column: 1;
+  min-width: 0;
+}
+.route-jobs .job {
+  display: block;
+  padding: 32px 0 28px;
+  scroll-margin-top: 18vh;
+}
+.route-jobs h3 {
+  font-size: clamp(24px, 2.2vw, 34px);
+}
+.route-jobs .job p {
+  font-size: 17px;
+  margin-top: 16px;
+}
+.marker {
+  display: block;
+  font: 600 12px var(--mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #924200;
+  margin-bottom: 10px;
+}
+footer#contact {
+  background:
+    linear-gradient(90deg, #081526 10%, #081526d9 43%, #08152633),
+    url("/images/kilimanjaro-summit-sunrise.webp") center 48% / cover;
+}
+@media (max-width: 800px) {
+  .journey-layout {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+  .ascent {
+    width: 100%;
+    top: 64px;
+    background: #f9f8f4;
+    z-index: 2;
+    padding: 6px 0;
+  }
+  .terrain {
+    height: clamp(145px, 26svh, 240px);
+    border-radius: 14px;
+  }
+  .trail-heading,
+  .trail-info {
+    padding: 8px 14px;
+    font-size: 10px;
+  }
+  .trail-info strong {
+    font-size: 18px;
+    margin: 2px 0;
+  }
+  .waypoints a {
+    height: 25px;
+  }
+  .trail-caption {
+    display: none;
+  }
+  .route-jobs .job {
+    scroll-margin-top: calc(27svh + 20px);
+  }
+  .terrain:after {
+    background: linear-gradient(
+      #04132799,
+      transparent 30%,
+      #04132755 48%,
+      #041327ed
+    );
+  }
+}
+@media (max-width: 800px) and (max-height: 550px) {
+  .ascent {
+    position: relative;
+    top: 0;
+  }
+  .route-jobs .job {
+    scroll-margin-top: 0;
+  }
+}
+@media print {
+  .ascent {
+    display: none;
+  }
+  .journey-layout {
+    display: block;
+  }
+}
+
+@media (max-width: 800px) {
+  .route-jobs summary,
+  .route-jobs a,
+  .route-jobs button {
+    scroll-margin-top: calc(26svh + 22px);
+  }
+  .trail-heading button {
+    padding: 7px 11px;
+  }
+}

@@ -1,0 +1,42 @@
+﻿.sample {
+  background: #edf2f6;
+  padding: 16px;
+  border-radius: 12px;
+  color: #102036;
+  font-size: 14px;
+}
+.sample svg {
+  display: block;
+  width: min(100%, 224px);
+  aspect-ratio: 1;
+  touch-action: none;
+  background-color: white;
+  background-image:
+    linear-gradient(#dae2eb 1px, transparent 1px),
+    linear-gradient(90deg, #dae2eb 1px, transparent 1px);
+  background-size: calc(100% / 28) calc(100% / 28);
+  cursor: crosshair;
+}
+.sample button {
+  background: #102036;
+  color: white;
+  border-radius: 6px;
+  padding: 10px 14px;
+  margin: 6px 6px 6px 0;
+}
+.sample button:hover {
+  color: #ffcb83;
+}
+.sample output {
+  display: block;
+  font-weight: 650;
+  margin: 10px 0;
+}
+.sample meter {
+  float: right;
+  width: 36%;
+  height: 22px;
+}
+.project details {
+  width: 100%;
+}

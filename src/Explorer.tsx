@@ -138,12 +138,77 @@ const paths = {
 };
 export function Explorer({ id }: { id: keyof typeof examples }) {
   const [index, set] = useState(0);
-  const { title, intro, steps } = examples[id];
+  const [alternate, choose] = useState(false);
+  const { title, intro } = examples[id];
+  const steps =
+    alternate && id === "ibotta"
+      ? [
+          [
+            "History",
+            "Apples → bananas → yogurt",
+            "This sample shopper chose fruit and yogurt. The following codes are invented for illustration.",
+          ],
+          [
+            "Encode",
+            "Yogurt → [8, 3, 2]",
+            "Similar offers share early codes. Changing purchase history changes the sequence fed to the model.",
+          ],
+          [
+            "Generate",
+            "[8] → [8, 3] → [8, 3, 7]",
+            "Only eligible continuations survive. A code outside the catalog cannot be selected.",
+          ],
+          [
+            "Decode",
+            "[8, 3, 7] → Greek yogurt",
+            "The final ID resolves to a candidate offer, not a guarantee of what the shopper will buy.",
+          ],
+        ]
+      : alternate && id === "chipt"
+        ? [
+            [
+              "Ask",
+              "Can I take an exam a day late?",
+              "Changing the question changes which policy the answer needs to address.",
+            ],
+            [
+              "Retrieve",
+              "Syllabus · page 4",
+              "“Labs have a 24-hour grace period. Exams do not.” The same passage covers both policies.",
+            ],
+            [
+              "Draft",
+              "No, the grace period only covers labs. [p. 4]",
+              "The answer needs to distinguish exams from lab assignments.",
+            ],
+            [
+              "Review",
+              "Instructor → Student",
+              "Course staff can verify the exception and clarify any other arrangements before publishing.",
+            ],
+          ]
+        : examples[id].steps;
   const [, answer, detail] = steps[index];
   return (
     <div className="explorer">
       <h3>{title}</h3>
       <p>{intro}</p>
+      {(id === "ibotta" || id === "chipt") && (
+        <label>
+          Sample {id === "ibotta" ? "history" : "question"}{" "}
+          <select
+            value={Number(alternate)}
+            onChange={(e) => choose(e.target.value === "1")}
+          >
+            <option value="0">
+              {id === "ibotta" ? "Coffee shopper" : "Late lab"}
+            </option>
+            <option value="1">
+              {id === "ibotta" ? "Yogurt shopper" : "Late exam"}
+            </option>
+          </select>
+        </label>
+      )}
       <div role="group" aria-label={title}>
         {steps.map(([label], i) => (
           <button key={label} aria-pressed={index === i} onClick={() => set(i)}>

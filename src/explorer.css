@@ -150,3 +150,13 @@
     overflow-wrap: anywhere;
   }
 }
+
+.explorer select {
+  font: inherit;
+  color: white;
+  background: #203752;
+  border: 1px solid #8595a6;
+  border-radius: 8px;
+  padding: 8px 10px;
+  margin-top: 12px;
+}
