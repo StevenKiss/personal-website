@@ -75,7 +75,10 @@ try {
       assert.ok(p.url().endsWith("#experience"));
       await p.locator(".job summary").nth(1).click();
       await p.locator(".explorer button").last().click();
-      assert.match(await p.locator(".explorer b").innerText(), /Robotics/);
+      assert.match(
+        await p.locator(".explorer b").innerText(),
+        /Does Maya Chen lead Cedar/,
+      );
       await p.getByText("Try a workout").click();
       await p.getByText("Complete exercise").click();
       await p.getByText("Try the drawing grid").click();

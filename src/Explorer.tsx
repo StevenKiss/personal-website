@@ -78,24 +78,24 @@ const examples = {
     ],
   },
   minds: {
-    title: "Which Alex Kim?",
+    title: "From a 10-K filing to a knowledge graph",
     intro:
-      "A fictional example of entity ambiguity. Select a clue to change the graph path.",
+      "Fictional example · “In May, Cedar acquired Vale. After the acquisition, Maya Chen became CEO of Vale.”",
     steps: [
       [
-        "Name only",
-        "Alex Kim → A or B?",
-        "Two people share a name. A name match alone cannot identify the author.",
+        "Extract facts",
+        "Who acquired Vale?",
+        "Cedar did. Each arrow records one fact. The first links two companies and the second links a person to a company.",
       ],
       [
-        "Affiliation",
-        "North Lab → Alex A → Vision",
-        "A record linking the author to North Lab points to the computer vision researcher.",
+        "Follow links",
+        "Who leads the business Cedar acquired?",
+        "Start at Cedar, follow the acquisition to Vale, then find the person who leads Vale. The graph connects the two sentences through the same company.",
       ],
       [
-        "Coauthor",
-        "Sam Lee → Alex B → Robotics",
-        "A paper coauthored by Sam Lee points to the robotics researcher in this example.",
+        "Check evidence",
+        "Does Maya Chen lead Cedar?",
+        "The passage names Vale, not Cedar. Even a model that finds all three names can link the wrong company. Reviewers check every relationship against its source.",
       ],
     ],
   },
@@ -233,40 +233,21 @@ export function Explorer({ id }: { id: keyof typeof examples }) {
       <div aria-live="polite">
         <b>{answer}</b>
         {id === "minds" && (
-          <svg viewBox="0 0 320 100" aria-hidden="true">
-            {["North Lab", "Sam Lee"].map((n, i) => (
-              <g
-                key={n}
-                opacity={index === 0 || index === i + 1 ? 1 : 0.38}
-                transform={"translate(0 " + i * 50 + ")"}
-              >
-                <path stroke="#ffb563" d="M84 24H235" />
-                {[n, i ? "Alex B" : "Alex A", i ? "Robotics" : "Vision"].map(
-                  (label, j) => (
-                    <g key={label} transform={"translate(" + j * 116 + " 0)"}>
-                      <rect
-                        x="1"
-                        y="6"
-                        rx="10"
-                        width="86"
-                        height="36"
-                        fill="#264467"
-                      />
-                      <text
-                        x="44"
-                        y="29"
-                        textAnchor="middle"
-                        fontSize="13"
-                        fill="white"
-                      >
-                        {label}
-                      </text>
-                    </g>
-                  ),
-                )}
-              </g>
-            ))}
-          </svg>
+          <div className="filing-graph">
+            <div>
+              <span>Cedar</span>
+              <strong>acquired →</strong>
+              <span>Vale</span>
+            </div>
+            <div>
+              <span>Maya Chen</span>
+              <strong>leads →</strong>
+              <span>Vale</span>
+            </div>
+            {index === 2 && (
+              <blockquote>“Maya Chen became CEO of Vale.”</blockquote>
+            )}
+          </div>
         )}
         <p>{detail}</p>
       </div>

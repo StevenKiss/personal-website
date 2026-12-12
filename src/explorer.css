@@ -160,3 +160,29 @@
   padding: 8px 10px;
   margin-top: 12px;
 }
+
+.filing-graph > div {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  text-align: center;
+  gap: 8px;
+  margin: 12px 0;
+  font-size: clamp(12px, 2vw, 15px);
+}
+.filing-graph span {
+  padding: 10px 3px;
+  background: #264467;
+  border-radius: 8px;
+}
+.filing-graph span:last-child {
+  background: #255953;
+}
+.filing-graph strong {
+  color: #ffca83;
+}
+.filing-graph blockquote {
+  margin: 12px 0;
+  border-left: 3px solid #ffca83;
+  padding-left: 12px;
+}

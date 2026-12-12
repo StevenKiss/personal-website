@@ -176,7 +176,7 @@ export const ZONES: Zone[] = [
     name: "Barafu Camp",
     alt: "15,331 FT · SUMMIT BASE CAMP",
     accent: "#a9d2f0",
-    blurb: "Up the Barranco Wall, across Karanga, to the last camp before the summit. LLMs in production at Ibotta, now graduate research on how models build knowledge.",
+    blurb: "Up the Barranco Wall, across Karanga, to the last camp before the summit. LLMs in production at Ibotta, now building knowledge graphs from SEC 10-K filings.",
     routes: [
       {
         org: "Ibotta", caseStudy: "/work/ibotta/",
@@ -203,12 +203,13 @@ export const ZONES: Zone[] = [
         where: "West Lafayette, IN",
         grade: "Project",
         bolts: [
-          { n: "4", l: "LLMs compared on same-name entity recall" },
-          { n: "3,600", l: "model responses with matched controls" },
+          { n: "10-K", l: "Corpus2Graph turns SEC 10-K filings into searchable knowledge graphs" },
+          { n: "3", l: "filings selected for the benchmark · Apple, NVIDIA and AMD" },
         ],
         pitches: [
-          "Researching LLM-based knowledge graph construction from unstructured text, and when graph retrieval beats plain RAG.",
-          "Evaluated reasoning effort and analyzed token-level attention with PyTorch and vLLM.",
+          "Our benchmark checks which relationships a model recovers, which it misses and whether it gets the direction right. A scorer checks that each quote appears in the filing. A reviewer checks that it supports the claim.",
+          "I analyzed how models handle shared names and follow relationships across passages. These controlled tests help us spot two different failures — leaving someone out and assigning their facts to someone else.",
+          "We’re preparing to compare one-pass extraction, critique and revision, and a staged approach. Live comparisons on the three filings are pending.",
         ],
         rack: ["PyTorch", "vLLM", "Neo4j", "Knowledge Graphs"],
       },

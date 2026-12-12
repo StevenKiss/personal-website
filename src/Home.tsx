@@ -128,8 +128,8 @@ function Intro() {
             Steven Kiss<span>.</span>
           </h1>
           <p>
-            I build recommendation and retrieval systems and study how language
-            models organize knowledge.
+            I build recommendation and retrieval systems and research how to
+            turn large document collections into knowledge graphs.
           </p>
           <div className="school">
             BS/MS Computer Science <span>·</span> Purdue University
@@ -188,7 +188,7 @@ const work = [
   ],
   [
     "MI.N.DS Lab, Purdue",
-    "I study when graph retrieval helps language models distinguish people with the same name. I compared four LLMs across 3,600 responses with matched controls.",
+    "At Purdue, I work on Corpus2Graph. We’re building searchable knowledge graphs from large collections of documents, starting with SEC Form 10-K annual reports. The goal is to trace relationships between companies and people back to the passages that support them.",
   ],
   [
     "AI Forge — ChiPT",
@@ -263,7 +263,7 @@ function Work({
         <details>
           <summary>
             {name.startsWith("MI.")
-              ? "Explore entity matching"
+              ? "Explore a 10-K example"
               : "Technical details"}
           </summary>
           {name.startsWith("MI.") && <Explorer id="minds" />}
