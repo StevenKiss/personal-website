@@ -1,4 +1,4 @@
-import { StrictMode } from "react";
+import { StrictMode, useEffect } from "react";
 import { createRoot } from "react-dom/client";
 import { CASES, CASE_ORDER, type CaseStudy } from "./content";
 import "../styles.css";
@@ -9,6 +9,7 @@ const id = (document.body.dataset.case ?? "ibotta") as CaseStudy["id"];
 const c = CASES[id];
 
 function CasePage() {
+  useEffect(() => { document.getElementById(location.hash.slice(1))?.scrollIntoView({behavior: "instant"}); }, []);
   const i = CASE_ORDER.indexOf(id), next = CASES[CASE_ORDER[(i + 1) % CASE_ORDER.length]];
   return (
     <div className="cs" style={{ ["--accent" as string]: c.accent }}>
@@ -22,7 +23,7 @@ function CasePage() {
             </svg>
             <span>STEVEN KISS</span>
           </a>
-          <a className="cs-back" href={`/#${c.back}`}>← Back to the climb</a>
+          <a className="cs-back" href="/#experience">← Experience</a>
         </div>
       </header>
       <div className="cs-hero" style={{ backgroundImage: `url(${c.hero})` }}>
@@ -35,15 +36,16 @@ function CasePage() {
         </div>
       </div>
       <main id="cs-main" className="wrap cs-main">
+        <nav className="study-nav" aria-label="Case study"><a href="#challenge">Challenge</a><a href="#approach">Interactive example</a><a href="#results">Results</a></nav>
         {c.body}
         <section className="cs-section" aria-labelledby="stack-h">
-          <span className="cs-kicker">THE RACK</span>
+          <span className="cs-kicker">TECH STACK</span>
           <h2 id="stack-h">Tools</h2>
           <div className="rack">{c.stack.map((t) => <span key={t} className="chip">{t}</span>)}</div>
         </section>
         <nav className="cs-next" aria-label="More case studies">
           <a href={`/work/${next.id}/`}><span className="cs-kicker">NEXT CASE STUDY</span><strong>{next.org}</strong><span>{next.title} →</span></a>
-          <a href={`/#${c.back}`}><span className="cs-kicker">OR</span><strong>Back to the climb</strong><span>Return to the trail →</span></a>
+          <a href={`/climb/#${c.back}`}><span className="cs-kicker">OR</span><strong>Back to the climb</strong><span>Return to the trail →</span></a>
         </nav>
       </main>
       <footer className="foot"><div className="wrap foot-inner"><span className="mono-label muted">© {new Date().getFullYear()} Steven Kiss · steventkiss.com</span><a className="mono-label" href="mailto:steventkiss@gmail.com">steventkiss@gmail.com</a></div></footer>
