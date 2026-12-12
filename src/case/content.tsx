@@ -199,7 +199,7 @@ const tmic: CaseStudy = {
             { label: "… + liver", value: 0.713, err: 0.061, display: "0.713" },
           ]}
           note="Internal 5-fold cross-validation. 0.5 is chance; 1.0 is perfect." />
-        <div className="cs-table-wrap">
+        <div className="cs-table-wrap" role="region" tabIndex={0} aria-label="Held-out test metrics">
           <table className="cs-table">
             <caption>Final model on the held-out test set</caption>
             <thead><tr><th>AUROC</th><th>AUPRC</th><th>F1</th><th>Precision</th><th>Recall</th></tr></thead>

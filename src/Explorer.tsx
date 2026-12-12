@@ -1,4 +1,4 @@
-﻿import { useState } from "react";
+import { useState } from "react";
 import "./explorer.css";
 
 const examples = {
@@ -100,6 +100,42 @@ const examples = {
     ],
   },
 };
+
+function FeatureChart({ index }: { index: number }) {
+  const errors = [0.041, 0.043, 0.061];
+  return (
+    <figure className="feature-chart">
+      <figcaption>Mean AUROC ± standard deviation</figcaption>
+      {examples.tmic.steps.map(([label, answer], i) => {
+        const value = parseFloat(answer);
+        return (
+          <div key={label} data-active={i === index}>
+            <span>{label}</span>
+            <div aria-hidden="true">
+              <i
+                style={{
+                  left: (value - errors[i]) * 100 + "%",
+                  width: errors[i] * 200 + "%",
+                }}
+              />
+            </div>
+            <span>
+              {value.toFixed(3)} ± {errors[i].toFixed(3)}
+            </span>
+          </div>
+        );
+      })}
+      <small>
+        Scale 0–1 · Longer lines indicate more variation across folds.
+      </small>
+    </figure>
+  );
+}
+
+const paths = {
+  ibotta: ["Past offers", "ID sequence", "Llama 3.2", "Next offer"],
+  chipt: ["Student", "Course index", "Cited answer", "Instructor"],
+};
 export function Explorer({ id }: { id: keyof typeof examples }) {
   const [index, set] = useState(0);
   const { title, intro, steps } = examples[id];
@@ -115,6 +151,20 @@ export function Explorer({ id }: { id: keyof typeof examples }) {
           </button>
         ))}
       </div>
+      {id === "tmic" && <FeatureChart index={index} />}
+      {(id === "chipt" || id === "ibotta") && (
+        <ol className="journey" aria-label="Pipeline">
+          {paths[id].map((stage, i) => (
+            <li
+              key={stage}
+              aria-current={index === i ? "step" : undefined}
+              data-lit={i <= index}
+            >
+              {stage}
+            </li>
+          ))}
+        </ol>
+      )}
       <div aria-live="polite">
         <b>{answer}</b>
         {id === "minds" && (

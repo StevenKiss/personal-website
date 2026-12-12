@@ -1,4 +1,4 @@
-﻿.explorer {
+.explorer {
   background: #101f31;
   color: white;
   padding: clamp(16px, 3vw, 32px);
@@ -46,4 +46,107 @@
   display: block;
   width: 100%;
   max-width: 460px;
+}
+
+.journey {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  padding: 0;
+  margin: 28px 0;
+  gap: 0;
+}
+.explorer .journey li {
+  position: relative;
+  margin: 0;
+  text-align: center;
+  color: #b8cadb;
+  font-size: 14px;
+  padding: 22px 3px 0;
+}
+.journey li:before,
+.journey li:after {
+  content: "";
+  position: absolute;
+  background: #65798c;
+}
+.journey li:before {
+  height: 2px;
+  top: 5px;
+  right: 50%;
+  width: 100%;
+}
+.journey li:first-child:before {
+  display: none;
+}
+.journey li:after {
+  height: 12px;
+  width: 12px;
+  top: 0;
+  left: calc(50% - 6px);
+  border-radius: 50%;
+  z-index: 1;
+}
+.explorer .journey li[data-lit="true"] {
+  color: #ffce93;
+}
+.journey li[data-lit="true"]:after,
+.journey li[data-lit="true"]:before {
+  background: #ffb563;
+}
+.journey li[aria-current]:after {
+  outline: 2px solid #ffb563;
+  outline-offset: 4px;
+}
+.feature-chart {
+  margin: 24px 0;
+}
+.feature-chart > div {
+  display: grid;
+  grid-template-columns: 96px 1fr auto;
+  gap: 8px;
+  align-items: center;
+  margin: 12px 0;
+  font: 14px monospace;
+}
+.feature-chart [data-active="true"] {
+  color: #ffcb8d;
+  font-weight: bold;
+}
+.feature-chart > div > div {
+  position: relative;
+  height: 2px;
+  background: #66809a;
+}
+.feature-chart i,
+.feature-chart i:after {
+  position: absolute;
+  background: currentColor;
+  height: 4px;
+  top: -1px;
+}
+.feature-chart i:after {
+  content: "";
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  left: calc(50% - 5px);
+  top: -3px;
+}
+.feature-chart small {
+  color: #d0dcea;
+}
+@media (max-width: 540px) {
+  .feature-chart > div {
+    grid-template-columns: 1fr auto;
+  }
+  .feature-chart > div > div {
+    grid-row: 2;
+    grid-column: 1/-1;
+    margin: 6px 0;
+  }
+  .explorer .journey li {
+    font-size: 12px;
+    overflow-wrap: anywhere;
+  }
 }

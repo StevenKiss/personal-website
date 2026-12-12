@@ -75,10 +75,10 @@ export function Bars({ title, unit, max, rows, note }: {
         })}
       </svg>
       {note && <p className="cs-chart-note">{note}</p>}
-      <table className="sr-only">
+      <div className="sr-only"><table>
         <caption>{title}</caption>
         <tbody>{rows.map((r) => <tr key={r.label}><th scope="row">{r.label}</th><td>{r.display ?? `${r.value}${unit}`}{r.err ? ` ± ${r.err}` : ""}</td></tr>)}</tbody>
-      </table>
+      </table></div>
     </figure>
   );
 }
@@ -120,7 +120,7 @@ export function Video({ id, title, caption, start }: { id: string; title: string
   );
 }
 
-export const Code = ({ children }: { children: ReactNode }) => <pre className="cs-code"><code>{children}</code></pre>;
+export const Code = ({ children }: { children: ReactNode }) => <pre className="cs-code" tabIndex={0} aria-label="Code example"><code>{children}</code></pre>;
 
 /** A row of real photos from the work: presentations, teams, awards. */
 export function Photos({ items }: { items: { src: string; alt: string; caption: string; focus?: string; wide?: boolean }[] }) {
