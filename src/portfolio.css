@@ -457,25 +457,6 @@ li + li {
 .education p {
   margin: 10px 0;
 }
-.diagram {
-  aspect-ratio: 1.55;
-  background: #122840;
-  display: grid;
-  align-content: center;
-  justify-items: center;
-  gap: 8px;
-  color: white;
-  font: 13px var(--mono);
-}
-.diagram small,
-.diagram span {
-  color: var(--gold);
-}
-.diagram div {
-  padding: 9px;
-  border: 1px solid #ffffff35;
-  border-radius: 6px;
-}
 .paper {
   grid-template-columns: 144px 1fr auto;
   gap: 32px;
@@ -923,4 +904,10 @@ footer .cv {
 }
 .project p {
   margin-bottom: 16px;
+}
+
+@media screen and (min-width: 701px) {
+  #projects > .projects {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }

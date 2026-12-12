@@ -270,23 +270,20 @@ function Project({ project: c, image }: { project: Crag; image?: string }) {
   return (
     <article className="project">
       {image && (
-        <a href={c.href} aria-label={"Try " + c.name}>
+        <a
+          href={c.href ?? "/previews/rebalancer.webp"}
+          aria-label={
+            c.href ? "Try " + c.name : "Enlarge offline Rebalancer dashboard"
+          }
+        >
           <img
             loading="lazy"
             src={"/previews/" + image + ".webp"}
-            alt={c.name + " guest interface"}
+            alt={c.name + (c.href ? " guest interface" : " offline dashboard")}
             width="930"
             height="600"
           />
         </a>
-      )}
-      {c.name === "Rebalancer" && (
-        <div className="diagram" aria-label="Rebalancer workflow">
-          <small>Practice &amp; live modes</small>
-          <div>Market close → Target position</div>
-          <span>↓</span>
-          <div>Order check → Submit once</div>
-        </div>
       )}
       <div>
         <h3>{c.name}</h3>
@@ -428,18 +425,18 @@ export default function Home() {
         <section id="projects" className="frame">
           <h2>Projects</h2>
           <div className="projects">
-            {[0, 2, 1].map((n, i) => (
+            {[0, 2, 1, 3].map((n, i) => (
               <Project
                 key={n}
                 project={CRAGS[n]}
-                image={["rep", "doodle"][i]}
+                image={["rep", "doodle", "rebalancer", "hanzi"][i]}
               />
             ))}
           </div>
           <details className="more">
             <summary>More software projects</summary>
             <div className="projects">
-              {CRAGS.slice(3).map((c) => (
+              {CRAGS.slice(4).map((c) => (
                 <Project key={c.name} project={c} />
               ))}
             </div>
