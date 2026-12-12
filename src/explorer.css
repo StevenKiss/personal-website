@@ -1,0 +1,49 @@
+﻿.explorer {
+  background: #101f31;
+  color: white;
+  padding: clamp(16px, 3vw, 32px);
+  border: 1px solid #475c75;
+  border-radius: 16px;
+  margin: 22px 0;
+  line-height: 1.55;
+}
+.explorer h3 {
+  color: white;
+  font-size: 22px;
+  margin: 0 0 8px;
+}
+.explorer p {
+  color: #d0dcea;
+  font-size: 16px;
+  margin: 6px 0;
+}
+.explorer [role="group"] {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 20px 0;
+}
+.explorer button {
+  cursor: pointer;
+  border: 1px solid #7890ac;
+  background: transparent;
+  color: white;
+  padding: 11px 14px;
+  border-radius: 8px;
+  font: inherit;
+  font-size: 14px;
+}
+.explorer button[aria-pressed="true"],
+.explorer button:hover {
+  background: #ffb563;
+  color: #081526;
+}
+.explorer b {
+  color: #ffcb8d;
+  font-size: 20px;
+}
+.explorer svg {
+  display: block;
+  width: 100%;
+  max-width: 460px;
+}

@@ -1,0 +1,10 @@
+﻿import { createRoot, hydrateRoot } from "react-dom/client";
+import "@fontsource-variable/inter/index.css";
+import "@fontsource-variable/jetbrains-mono/index.css";
+import "./portfolio.css";
+import Home from "./Home";
+import { initAnalytics } from "./analytics";
+initAnalytics();
+const root = document.getElementById("root")!;
+if (root.hasChildNodes()) hydrateRoot(root, <Home />);
+else createRoot(root).render(<Home />);

@@ -10,6 +10,7 @@ export default defineConfig({
     rollupOptions: {
       input: {
         main: "index.html",
+        climb: "climb/index.html",
         ibotta: "work/ibotta/index.html",
         chipt: "work/chipt/index.html",
         tmic: "work/tmic/index.html",
