@@ -1,0 +1,145 @@
+import { chromium } from "playwright";
+import { AxeBuilder } from "@axe-core/playwright";
+import assert from "node:assert/strict";
+import { existsSync } from "node:fs";
+const baseURL = process.env.PORTFOLIO_URL || "http://localhost:5174";
+const browser = await chromium.launch({
+  channel: process.env.CHROME_CHANNEL || "chrome",
+});
+const errors = [];
+const links = new Set();
+async function check(p, path) {
+  await p.goto(path, { waitUntil: "domcontentloaded" });
+  await p.waitForSelector("h1");
+  await p.evaluate(() => document.fonts.ready);
+  const metrics = await p.evaluate(() => [
+    document.documentElement.scrollWidth,
+    innerWidth,
+  ]);
+  if (metrics[0] > metrics[1]) errors.push([path, metrics]);
+  for (const link of await p
+    .locator("a[href],img[src]")
+    .evaluateAll((ns) =>
+      ns.map(
+        (n) =>
+          new URL(
+            n.getAttribute("href") || n.getAttribute("src"),
+            document.baseURI,
+          ).href,
+      ),
+    ))
+    if (link.startsWith(locationBase())) links.add(link);
+}
+function locationBase() {
+  return new URL(baseURL).origin + "/";
+}
+async function audit(p) {
+  const results = await new AxeBuilder({ page: p })
+    .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
+    .analyze();
+  for (const v of results.violations)
+    errors.push([
+      p.url(),
+      v.id,
+      v.nodes.length,
+      v.nodes[0].target,
+      v.nodes[0].failureSummary.slice(0, 180),
+    ]);
+}
+try {
+  const context = await browser.newContext({
+    baseURL,
+    reducedMotion: "reduce",
+  });
+  const p = await context.newPage();
+  p.setDefaultTimeout(7500);
+  p.on("pageerror", (e) => errors.push(e.message));
+  p.on("response", (r) => {
+    if (r.url().startsWith(locationBase()) && r.status() >= 400)
+      errors.push([r.url(), r.status()]);
+  });
+  for (const width of [320, 390, 760, 1024, 1360]) {
+    await p.setViewportSize({ width, height: 844 });
+    await check(p, "/");
+    assert.equal(await p.locator("canvas").count(), 0);
+    if (width === 390) {
+      await p.locator(".menu").focus();
+      await p.keyboard.press("Enter");
+      await p.keyboard.press("Escape");
+      assert.equal(
+        await p.locator(".menu").getAttribute("aria-expanded"),
+        "false",
+      );
+      await p.locator(".menu").click();
+      await p.locator('nav a[href="#experience"]').click();
+      assert.ok(p.url().endsWith("#experience"));
+      await p.locator(".job summary").nth(1).click();
+      await p.locator(".explorer button").last().click();
+      assert.match(await p.locator(".explorer b").innerText(), /Robotics/);
+      await p.locator("#projects .more > summary").click();
+      await p.locator(".photo button").last().click();
+      await p.locator(".choices button").last().click();
+      await audit(p);
+    }
+  }
+  if (process.env.CAPTURE)
+    for (const id of ["experience", "projects", "research", "about"]) {
+      await p.locator("#" + id).evaluate((e) => e.scrollIntoView());
+      await p.waitForTimeout(400);
+      await p.screenshot({ path: process.env.CAPTURE + "/" + id + ".png" });
+    }
+  for (const id of ["ibotta", "tmic", "chipt"]) {
+    await p.setViewportSize({ width: 390, height: 844 });
+    await check(p, "/work/" + id + "/#results");
+    assert.ok(
+      Math.abs(
+        await p
+          .locator("#results")
+          .evaluate((e) => e.getBoundingClientRect().top),
+      ) < 160,
+    );
+    await p.locator(".explorer button").last().click();
+    assert.equal(
+      await p.locator(".explorer button").last().getAttribute("aria-pressed"),
+      "true",
+    );
+    await audit(p);
+  }
+  await p.addInitScript(() => {
+    const orig = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (type, ...args) {
+      return type === "webgl2" ? null : orig.call(this, type, ...args);
+    };
+  });
+  await p.goto("/#barafu", { waitUntil: "domcontentloaded" });
+  await p.waitForURL("**/climb/#barafu");
+  await check(p, "/climb/");
+  await p.locator(".scene-fallback").first().waitFor();
+  await p.locator(".jump").selectOption("barranco");
+  await p.waitForURL("**/#barranco");
+  await p.locator("#barranco summary").first().click();
+  await audit(p);
+  await p.locator(".heli").click();
+  await p.locator(".text-resume summary").click();
+  await p.locator(".heli").click();
+  for (const link of links) {
+    const u = new URL(link);
+    if (
+      u.pathname.endsWith("/") ||
+      u.pathname.endsWith(".pdf") ||
+      u.pathname.endsWith(".webp") ||
+      u.pathname.endsWith(".png")
+    ) {
+      const file =
+        "dist" +
+        decodeURIComponent(u.pathname) +
+        (u.pathname.endsWith("/") ? "index.html" : "");
+      if (!existsSync(file)) errors.push(file);
+    }
+  }
+  assert.equal(existsSync("dist/transcript/Steven-Kiss-Transcript.pdf"), false);
+  console.log("Checked", links.size, "local URLs and assets");
+  assert.deepEqual(errors, []);
+} finally {
+  await browser.close();
+}
