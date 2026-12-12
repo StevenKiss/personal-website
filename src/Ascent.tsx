@@ -1,212 +1,129 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import type { MountainScene } from "./scene/MountainScene";
 import "./ascent.css";
-const stops = [
-  "Road to Shira",
-  "Shira Plateau",
-  "Barranco Wall",
-  "Barafu Camp",
-  "Uhuru Peak",
-];
-const alt = [7380, 11844, 12795, 15331, 19341];
-const positions = [0.8, 1.8, 3, 4, 5];
-export function Ascent() {
-  const host = useRef<HTMLDivElement>(null);
-  const [active, set] = useState(0);
-  const [live, enable] = useState(false);
-  const [failed, fail] = useState(false);
-  const [driving, setDriving] = useState(false);
-  const [ready, show] = useState(false);
 
-  const replay = useRef(() => {});
+// Interpolate between actual content positions, including expanded details.
+const stages = [
+  ["trail", 0, "Road to Shira"],
+  ["experience", 1, "Shira 1 Camp"],
+  ["minds", 2, "Shira 2 Camp"],
+  ["chipt", 3, "Barranco Camp"],
+  ["tmic", 4, "Barafu Camp"],
+  ["projects", 5, "Uhuru Peak"],
+  ["research", 6, "Millennium Camp"],
+  ["education", 7, "Mweka Trail"],
+  ["about", 8, "Rainforest"],
+  ["contact", 9, "Mweka Gate"],
+] as const;
+
+export function Ascent({ enabled }: { enabled: boolean }) {
+  const host = useRef<HTMLDivElement>(null);
+  const label = useRef<HTMLSpanElement>(null);
   const altitude = useRef<HTMLSpanElement>(null);
   useEffect(() => {
-    const preference = matchMedia("(prefers-reduced-motion: reduce)");
-    const update = () =>
-      enable(
-        !preference.matches &&
-          !(navigator as Navigator & { connection?: { saveData: boolean } })
-            .connection?.saveData,
-      );
-    update();
-    preference.addEventListener("change", update);
-    return () => preference.removeEventListener("change", update);
-  }, []);
-  useEffect(() => {
-    const element = host.current!;
-    const jobs = Array.from(
-      document.querySelectorAll<HTMLElement>(".route-jobs .job"),
-    );
-    let driven = false;
-    let scene: MountainScene | undefined,
-      dead = false,
-      loading = false,
-      visible = false,
-      raf = 0,
-      started = 0,
-      stop = 0;
+    if (!enabled) return;
+    const layer = host.current!;
+    const nodes = stages.map(([id]) => document.getElementById(id)!);
     const canvas = document.createElement("canvas");
-    const resize = new ResizeObserver(() => scene?.resize());
-    const measure = () => {
-      const y = innerHeight * (innerWidth <= 800 ? 0.54 : 0.39);
-      const tops = jobs.map((el) => el.getBoundingClientRect().top);
-      let i = 0;
-      while (i < 3 && tops[i + 1] <= y) i++;
-      const f = Math.min(1, Math.max(0, (y - tops[i]) / jobs[i].offsetHeight));
-      stop = positions[i] + (positions[i + 1] - positions[i]) * f;
-      set(Math.min(4, Math.round(i + f)));
-      if (!started) scene?.setStop(stop);
-    };
-    const drive = (now: number) => {
-      if (!visible || !started || !scene) return;
-      const t = Math.min(1, (now - started) / 5000);
-      setDriving(t < 0.7);
-      scene.setStop(
-        t < 0.7
-          ? 0.38 + (0.17 * t) / 0.7
-          : 0.55 + (Math.max(0.25, stop - 0.55) * (t - 0.7)) / 0.3,
+    let scene: MountainScene | undefined,
+      disposed = false,
+      started = false,
+      frame = 0,
+      target = 0,
+      visible = false;
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+    let points: number[] = [];
+    function layout() {
+      points = nodes.map(
+        (node, i) =>
+          node.getBoundingClientRect().top +
+          scrollY -
+          (i === 0 ? innerHeight * 0.48 : 76),
       );
-      if (t < 1) raf = requestAnimationFrame(drive);
-      else {
-        started = 0;
-        setDriving(false);
-        measure();
-      }
-    };
-    function scroll() {
-      measure();
-      if (started && stop > 1.7) {
-        started = 0;
-        setDriving(false);
-        cancelAnimationFrame(raf);
-        scene?.setStop(stop);
-      }
+      update();
     }
-    replay.current = () => {
-      if (!scene || !visible) return;
-      driven = true;
-      cancelAnimationFrame(raf);
-      scene.jump(0.38);
-      started = performance.now();
-      raf = requestAnimationFrame(drive);
-    };
+    function update() {
+      frame = 0;
+      visible =
+        scrollY > points[0] - innerHeight * 0.51 &&
+        scrollY < points.at(-1)! + innerHeight;
+      if (scene) scene.paused = !visible;
+      if (!visible) {
+        layer.hidden = true;
+        return;
+      }
+      layer.hidden = false;
+      let i = 0;
+      while (i + 1 < points.length && points[i + 1] <= scrollY) i++;
+      const progress =
+        i === points.length - 1
+          ? 0
+          : Math.max(
+              0,
+              (scrollY - points[i]) / Math.max(1, points[i + 1] - points[i]),
+            );
+      target = i + progress;
+      if (label.current)
+        label.current.textContent =
+          target < 0.55 ? "Road to Shira" : stages[Math.round(target)][2];
+      if (scene) scene.setStop(target);
+      else if (!started && scrollY > 8) void start();
+    }
     async function start() {
-      if (loading || !live || dead) return;
-      loading = true;
+      started = true;
       try {
-        if (!canvas.getContext("webgl2", { alpha: false, antialias: false }))
-          throw Error();
-        element.prepend(canvas);
+        if (!canvas.getContext("webgl2", { antialias: false, alpha: false }))
+          return;
+        layer.prepend(canvas);
         const { MountainScene } = await import("./scene/MountainScene");
-        if (dead) return;
+        if (disposed) return;
         const next = await MountainScene.create(canvas, {
           quality: "low",
           mobile: true,
-          reducedMotion: false,
+          reducedMotion: reduced.matches,
         });
-        if (dead) {
+        if (disposed) {
           next.dispose();
           return;
         }
         scene = next;
-        resize.observe(element);
         next.onAltitude = (ft) => {
           if (altitude.current)
-            altitude.current.textContent =
-              Math.round(ft).toLocaleString("en-US") + " FT";
+            altitude.current.textContent = ft.toLocaleString("en-US") + " FT";
         };
-        next.onFirstFrame = () => {
-          show(true);
-          if (stop < 1.4 && visible && !driven) replay.current();
-        };
-        next.jump(stop < 1.4 ? 0.38 : stop);
+        next.onFirstFrame = () => layer.classList.add("painted");
+        next.jump(target);
         next.paused = !visible;
       } catch {
-        if (!dead) {
-          fail(true);
-          enable(false);
-        }
+        canvas.remove();
       }
     }
-    const io = new IntersectionObserver(
-      ([entry]) => {
-        visible = entry.isIntersecting && entry.intersectionRatio >= 0.25;
-        if (scene) scene.paused = !visible;
-        if (visible) {
-          measure();
-          void start();
-        } else {
-          started = 0;
-          setDriving(false);
-          cancelAnimationFrame(raf);
-        }
-      },
-      { threshold: [0, 0.25] },
-    );
-    const watch = new ResizeObserver(measure);
-    jobs.forEach((el) => watch.observe(el));
-    measure();
-    io.observe(element);
+    const scroll = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    const observer = new ResizeObserver(layout);
+    nodes.forEach((el) => observer.observe(el));
+    observer.observe(document.body);
     window.addEventListener("scroll", scroll, { passive: true });
-    window.addEventListener("resize", measure);
+    window.addEventListener("resize", layout);
+    layout();
     return () => {
-      dead = true;
-      cancelAnimationFrame(raf);
-      io.disconnect();
-      watch.disconnect();
-      resize.disconnect();
+      disposed = true;
+      observer.disconnect();
+      cancelAnimationFrame(frame);
       window.removeEventListener("scroll", scroll);
-      window.removeEventListener("resize", measure);
+      window.removeEventListener("resize", layout);
       scene?.dispose();
       canvas.remove();
-      setDriving(false);
-      show(false);
+      layer.classList.remove("painted");
     };
-  }, [live]);
+  }, [enabled]);
   return (
-    <aside className="ascent" aria-label="Kilimanjaro journey">
-      <div className="terrain" ref={host}>
-        <div className="trail-heading">
-          {ready ? (
-            <button onClick={() => replay.current()}>↻ Jeep ride</button>
-          ) : (
-            <span>LEMOSHO ROUTE</span>
-          )}
-          {!failed && (
-            <button onClick={() => enable(!live)}>
-              {live ? "Still view" : "Enable 3D"}
-            </button>
-          )}
-        </div>
-        <div className="trail-info">
-          <span ref={altitude} hidden={!ready} />
-          {!ready && <span>{alt[active].toLocaleString("en-US")} FT</span>}
-          <strong>{driving ? stops[0] : stops[active]}</strong>
-          <div className="waypoints">
-            {stops.map((s, i) => (
-              <a
-                key={s}
-                href={"#" + ["ibotta", "minds", "chipt", "tmic", "earlier"][i]}
-                title={
-                  ["Ibotta", "MI.N.DS", "ChiPT", "TMIC", "Earlier experience"][
-                    i
-                  ]
-                }
-                aria-label={
-                  ["Ibotta", "MI.N.DS", "ChiPT", "TMIC", "Earlier experience"][
-                    i
-                  ]
-                }
-                aria-current={active === i ? "step" : undefined}
-              />
-            ))}
-          </div>
-        </div>
+    <div className="backcountry" ref={host} aria-hidden="true">
+      <div className="elevation">
+        <span ref={label} />
+        <b ref={altitude} />
       </div>
-      <div className="trail-caption">
-        <span>My climb · January 2026</span>
-        <a href="/climb/">Full expedition ↗</a>
-      </div>
-    </aside>
+    </div>
   );
 }

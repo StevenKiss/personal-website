@@ -57,7 +57,7 @@ function Social() {
     </div>
   );
 }
-function Header() {
+function Header({ compact, toggle }: { compact: boolean; toggle: () => void }) {
   const [open, set] = useState(false);
   const trigger = useRef<HTMLButtonElement>(null);
   return (
@@ -99,9 +99,9 @@ function Header() {
               </a>
             ),
           )}
-          <a href="/climb/" className="smallOnly">
-            Climb Kilimanjaro
-          </a>
+          <button className="mode" onClick={toggle}>
+            {compact ? "3D journey" : "Compact view"}
+          </button>
         </nav>
         <a className="cv" href={pdf}>
           Résumé <Icon name="out" />
@@ -110,7 +110,7 @@ function Header() {
     </header>
   );
 }
-function Intro() {
+function Intro({ compact }: { compact: boolean }) {
   return (
     <>
       <div className="intro">
@@ -143,10 +143,10 @@ function Intro() {
             </a>
           </div>
           <Social />
-          <a href="/climb/" className="summit">
+          <a href={compact ? "/climb/" : "#trail"} className="summit">
             <Icon name="mountain" />
             <span>
-              Climb Kilimanjaro<small>My summit · Jan 3, 2026 · 3D</small>
+              Climb Kilimanjaro<small>Follow my 7-day route in 3D</small>
             </span>
             <Icon />
           </a>
@@ -225,6 +225,18 @@ function Work({
       : [r];
   return (
     <article id={id} className="job">
+      {id && (
+        <span className="camp-name">
+          {
+            {
+              ibotta: "01 · Shira 1 Camp",
+              minds: "02 · Shira 2 Camp",
+              chipt: "03 · Barranco Camp",
+              tmic: "04 · Barafu Camp",
+            }[id]
+          }
+        </span>
+      )}
       <div>
         <h3>{r.org}</h3>
         {roles.map((x) => (
@@ -392,6 +404,42 @@ function Gallery() {
   );
 }
 export default function Home() {
+  const [compact, setCompact] = useState(false);
+  useEffect(() => {
+    let pref = null;
+    try {
+      pref = localStorage.getItem("portfolio-layout");
+    } catch {}
+    setCompact(
+      pref
+        ? pref === "compact"
+        : matchMedia("(prefers-reduced-motion: reduce)").matches,
+    );
+  }, []);
+  function toggle() {
+    const candidates = Array.from(
+      document.querySelectorAll<HTMLElement>(
+        ".job,.project,.paper,#about,#education,footer",
+      ),
+    );
+    const anchor = candidates.find((el) => {
+      const box = el.getBoundingClientRect();
+      return box.height > 0 && box.bottom > 100 && box.top < innerHeight * 0.8;
+    });
+    const y = anchor?.getBoundingClientRect().top;
+    setCompact(!compact);
+    try {
+      localStorage.setItem("portfolio-layout", compact ? "journey" : "compact");
+    } catch {}
+    if (anchor && y !== undefined && scrollY > 80)
+      requestAnimationFrame(() =>
+        window.scrollBy({
+          top: anchor.getBoundingClientRect().top - y,
+          behavior: "instant",
+        }),
+      );
+  }
+
   useEffect(() => {
     const jump = () => {
       const hash = location.hash.slice(1);
@@ -417,13 +465,26 @@ export default function Home() {
     return () => window.removeEventListener("hashchange", jump);
   }, []);
   return (
-    <div id="top">
+    <div id="top" className={compact ? "compact" : "expedition"}>
       <a href="#main" className="skip">
         Skip to content
       </a>
-      <Header />
+      <Header compact={compact} toggle={toggle} />
       <main id="main">
-        <Intro />
+        <Intro compact={compact} />
+        <Ascent enabled={!compact} />
+        <div id="trail">
+          <div className="frame">
+            <span>LEMOSHO ROUTE · TANZANIA</span>
+            <h2>My climb up Kilimanjaro</h2>
+            <p>
+              On January 3, 2026, I reached Uhuru Peak at 6:51 am. Follow the
+              trail through my work, or jump straight to a section.
+            </p>
+            <a href="#experience">Experience ↓</a>{" "}
+            <a href="#projects">Projects ↓</a> <a href="#research">Papers ↓</a>
+          </div>
+        </div>
         <section className="frame" id="experience">
           <div className="sectionHeading">
             <h2>Selected experience</h2>
@@ -431,17 +492,14 @@ export default function Home() {
               Full résumé <Icon name="out" />
             </a>
           </div>
-          <div className="journey-layout">
-            <Ascent />
-            <div className="route-jobs">
-              {work.slice(0, 4).map((entry, i) => (
-                <Work
-                  key={entry[0]}
-                  entry={entry}
-                  id={["ibotta", "minds", "chipt", "tmic"][i]}
-                />
-              ))}
-            </div>
+          <div className="route-jobs">
+            {work.slice(0, 4).map((entry, i) => (
+              <Work
+                key={entry[0]}
+                entry={entry}
+                id={["ibotta", "minds", "chipt", "tmic"][i]}
+              />
+            ))}
           </div>
           <details id="earlier" className="more">
             <summary>
@@ -453,7 +511,7 @@ export default function Home() {
           </details>
         </section>
         <section id="projects" className="frame">
-          <span className="marker">Base camp · 01</span>
+          <span className="marker">05 · Uhuru Peak</span>
           <h2>Projects</h2>
           <div className="projects">
             {[0, 2, 1, 3].map((n, i) => (
@@ -474,7 +532,7 @@ export default function Home() {
           </details>
         </section>
         <section className="frame" id="research">
-          <span className="marker">Field notes · 02</span>
+          <span className="marker">06 · Millennium Camp</span>
           <h2>Papers &amp; posters</h2>
           {PAPERS.map((p, i) => (
             <a className="paper" href={p.href} key={p.title}>
@@ -502,7 +560,7 @@ export default function Home() {
               </span>
             </a>
           ))}
-          <div className="education">
+          <div id="education" className="education">
             <h3>Purdue University</h3>
             <p>BS/MS Computer Science · {GPA} GPA</p>
             <details>
@@ -524,7 +582,7 @@ export default function Home() {
           </div>
         </section>
         <section className="frame" id="about">
-          <span className="marker">Off the trail · 03</span>
+          <span className="marker">07 · Rainforest</span>
           <h2>Beyond the lab</h2>
           <Gallery />
         </section>
@@ -547,6 +605,12 @@ export default function Home() {
             Résumé PDF <Icon name="out" />
           </a>{" "}
           <a href="#top">Back to top ↑</a>
+          <p className="credit">
+            Terrain adapted from{" "}
+            <a href="https://skfb.ly/6UsZJ">Mount Kilimanjaro by Nate Loper</a>{" "}
+            ·{" "}
+            <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>
+          </p>
         </div>
       </footer>
     </div>

@@ -1,9 +1,13 @@
 # Steven Kiss — Machine learning portfolio
 
-The homepage presents experience, projects, research and photography. The optional
-[Kilimanjaro expedition](https://steventkiss.com/climb/) follows the Lemosho route.
-The three case studies live under `/work/`. Existing camp fragments on the homepage
-forward to the expedition.
+The illustrated homepage leads into a full-screen, scroll-driven Kilimanjaro
+journey. The header switches between the mountain and compact views of the same
+portfolio. The browser remembers that choice. Reduced-motion visitors start in
+compact view. The original detailed [expedition](https://steventkiss.com/climb/)
+remains available under `/climb/`. Legacy camp links forward there.
+
+The scene follows the section IDs in `src/Ascent.tsx`. Keep those IDs in document
+order when editing the content. The case studies are under `/work/`.
 
 ## Local development
 

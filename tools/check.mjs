@@ -88,6 +88,15 @@ try {
       await p.locator(".photo button").last().click();
       await p.locator(".choices button").last().click();
       await audit(p);
+      await p.locator(".menu").click();
+      await p.locator(".mode").click();
+      await p.locator(".expedition").waitFor();
+      await p.locator("#experience").evaluate((el) => el.scrollIntoView());
+      await audit(p);
+      await p.locator(".menu").click();
+      await p.locator(".mode").click();
+      await p.locator(".compact").waitFor();
+      assert.equal(await p.locator("canvas").count(), 0);
     }
   }
   if (process.env.CAPTURE)
