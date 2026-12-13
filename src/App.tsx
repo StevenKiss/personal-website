@@ -1,3 +1,4 @@
+import {ViewSwitch} from "./ViewSwitch";
 import { pic } from "./img";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { CONTACT, COURSE_GROUPS, CRAGS, GPA, HOBBIES, PAPERS, ZONES, type Route, type Zone } from "./data";
@@ -18,11 +19,18 @@ const ASCENT: Zone[] = ZONES; // Shira 1 → Barafu
 
 type Quality = "high" | "low";
 const QUALITY_KEY = "summit-graphics";
-function initialQuality(): Quality {
-  try { const q = localStorage.getItem(QUALITY_KEY); if (q === "high" || q === "low") return q; } catch { /* storage unavailable */ }
-  const nav = navigator as Navigator & { deviceMemory?: number };
-  const weak = window.matchMedia("(pointer: coarse)").matches || (nav.hardwareConcurrency ?? 8) <= 4 || (nav.deviceMemory ?? 8) <= 4;
-  return weak ? "low" : "high";
+type Preference = Quality | "auto";
+function preference(): Preference {
+  try { const q = localStorage.getItem(QUALITY_KEY); if(q==="high"||q==="low")return q; } catch {}
+  return "auto";
+}
+function automaticQuality(): Quality {
+  const nav=navigator as Navigator & {deviceMemory?:number; connection?:{saveData:boolean}};
+  const pixels=innerWidth*innerHeight*Math.min(devicePixelRatio,1.5)**2;
+  const constrained=matchMedia("(pointer: coarse), (prefers-reduced-motion: reduce)").matches ||
+    nav.connection?.saveData || (nav.hardwareConcurrency??4)<=4 || (nav.deviceMemory??8)<=4 ||
+    (pixels>2600000 && (nav.hardwareConcurrency??4)<12);
+  return constrained?"low":"high";
 }
 const UPDATED = new Date(__BUILD_DATE__).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
 
@@ -30,12 +38,12 @@ function useClimbDriver(active: boolean) {
   useEffect(() => {
     if (!active) return;
     let raf = 0;
+    const stops = Array.from(document.querySelectorAll<HTMLElement>("[data-stop]"));
+    let mids: number[] = [];
     const measure = () => {
       raf = 0;
-      const els = Array.from(document.querySelectorAll<HTMLElement>("[data-stop]"));
-      if (!els.length) return;
+      if (!mids.length) return;
       const y = window.scrollY + window.innerHeight * 0.5;
-      const mids = els.map((e) => { const r = e.getBoundingClientRect(); return r.top + window.scrollY + Math.min(r.height, window.innerHeight) * 0.5; });
       let s = 0;
       if (y <= mids[0]) s = 0;
       else if (y >= mids[mids.length - 1]) s = mids.length - 1;
@@ -43,10 +51,28 @@ function useClimbDriver(active: boolean) {
       emit(s);
     };
     const on = () => { if (!raf) raf = requestAnimationFrame(measure); };
-    measure();
+    // Only read layout when a section changes size, not during every camera frame.
+    const layout = () => {
+      const height = innerHeight, offset = scrollY;
+      mids = stops.map(el => {
+        const rect = el.getBoundingClientRect();
+        return rect.top + offset + Math.min(rect.height, height) * .5;
+      });
+      on();
+    };
+    const observer = new ResizeObserver(layout);
+    stops.forEach(el => observer.observe(el));
+    const header = document.querySelector(".topbar");
+    if (header) observer.observe(header);
+    layout();
     window.addEventListener("scroll", on, { passive: true });
-    window.addEventListener("resize", on);
-    return () => { window.removeEventListener("scroll", on); window.removeEventListener("resize", on); cancelAnimationFrame(raf); };
+    window.addEventListener("resize", layout);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("scroll", on);
+      window.removeEventListener("resize", layout);
+      cancelAnimationFrame(raf);
+    };
   }, [active]);
 }
 
@@ -92,9 +118,15 @@ export default function App() {
 
 function Site() {
   const [heli, setHeli] = useState(false);
-  const [quality, setQualityState] = useState<Quality>(initialQuality);
+  const [mode, setMode] = useState<Preference>(preference);
+  const [automatic, setAutomatic] = useState<Quality>(automaticQuality);
+  const quality = mode==="auto"?automatic:mode;
   const [notice, setNotice] = useState(false);
-  const setQuality = (q: Quality) => { setQualityState(q); setNotice(false); try { localStorage.setItem(QUALITY_KEY, q); } catch { /* ignore */ } };
+  const setQuality = (q: Preference) => {
+    setMode(q); setNotice(false);
+    if(q==="auto")setAutomatic(automaticQuality());
+    try { localStorage.setItem(QUALITY_KEY,q) } catch {}
+  };
   useClimbDriver(!heli);
   useReveal(heli);
   const toggleHeli = () => { setHeli((h) => !h); window.scrollTo(0, 0); };
@@ -107,13 +139,11 @@ function Site() {
   return (
     <div className="site">
       <a className="skip" href={heli ? "#resume" : "#main"}>Skip to content</a>
-      <Header heli={heli} onHeli={toggleHeli} quality={quality} onQuality={setQuality} />
+      <Header mode={mode} heli={heli} onHeli={toggleHeli} quality={quality} onQuality={setQuality} />
       {heli ? <Resume /> : (
         <>
           <SceneLayer quality={quality} onSlow={() => {
-            // Only auto-downgrade when the visitor hasn't picked a mode themselves.
-            let chosen = false; try { chosen = !!localStorage.getItem(QUALITY_KEY); } catch { /* ignore */ }
-            if (!chosen) { setQualityState("low"); setNotice(true); }
+            if(mode==="auto"){setAutomatic("low");setNotice(true)}
           }} />
           {notice && (
             <div className="toast" role="status">
@@ -157,13 +187,14 @@ function SceneLayer({ quality, onSlow, jumpTo }: { quality: Quality; onSlow: () 
     const onMove = (e: PointerEvent) => scene?.setPointer((e.clientX / window.innerWidth) * 2 - 1, (e.clientY / window.innerHeight) * 2 - 1);
     const onStop: Listener = (s) => scene?.setStop(s);
     import("./scene/MountainScene")
-      .then(({ MountainScene }) => MountainScene.create(canvas, { mobile, reducedMotion, quality }))
+      .then(({ MountainScene }) => cancelled ? undefined : MountainScene.create(canvas, { mobile, reducedMotion, quality }))
       .then((created) => {
+        if (!created) return;
         if (cancelled) { created.dispose(); return; }
         scene = created;
         driveHooks.route = created.routeStops;
         driveHooks.motion = (on) => created.setMotion(on);
-        if (jumpTo !== undefined) scene.jump(jumpTo); else scene.setStop(climb.s);
+        if (jumpTo !== undefined) scene.jump(jumpTo); else scene.jump(climb.s);
         scene.onFirstFrame = () => setState("ready");
         scene.onSlow = () => slowRef.current();
         scene.onAltitude = (ft) => setAltitude(ft);
@@ -192,17 +223,11 @@ function SceneLayer({ quality, onSlow, jumpTo }: { quality: Quality; onSlow: () 
 }
 
 /* ------------------------------- header ------------------------------- */
-function Header({ heli, onHeli, quality, onQuality }: { heli: boolean; onHeli: () => void; quality: Quality; onQuality: (q: Quality) => void }) {
+function Header({ mode, heli, onHeli, quality, onQuality }: { heli: boolean; onHeli: () => void; mode: Preference; quality: Quality; onQuality: (q: Preference) => void }) {
   return (
     <header className="topbar">
       <div className="wrap topbar-inner">
-        <a href="/?view=compact" className="brand">
-          <svg width="28" height="28" viewBox="0 0 34 34" aria-hidden="true">
-            <path d="M2 30 L13 10 L18 17 L22 12 L32 30 Z" fill="none" stroke="#f2c46d" strokeWidth="2.2" strokeLinejoin="round" />
-            <path d="M11 14 L13 10 L15.5 13.5" fill="none" stroke="#f3efe6" strokeWidth="2.2" strokeLinejoin="round" />
-          </svg>
-          <span>← Compact view</span>
-        </a>
+        <ViewSwitch journey />
         {!heli && (
           <nav aria-label="Sections" className="nav">
             <a href="#shira1">Experience</a>
@@ -217,11 +242,12 @@ function Header({ heli, onHeli, quality, onQuality }: { heli: boolean; onHeli: (
           <div className="gfx" role="group" aria-label="3D graphics quality" aria-describedby="gfx-help">
             <span className="gfx-label" aria-hidden="true">3D</span>
             <div className="gfx-track">
-              <button aria-pressed={quality === "high"} onClick={() => onQuality("high")}>Full</button>
-              <button aria-pressed={quality === "low"} onClick={() => onQuality("low")}>Lite</button>
+              <button aria-pressed={mode==="auto"} onClick={()=>onQuality("auto")}>Auto{mode==="auto"?(quality==="low"?" · Lite":" · Full"):""}</button>
+              <button aria-pressed={mode === "high"} onClick={() => onQuality("high")}>Full</button>
+              <button aria-pressed={mode === "low"} onClick={() => onQuality("low")}>Lite</button>
             </div>
             <div className="gfx-help" id="gfx-help" role="note">
-              <strong>3D graphics</strong>
+              <strong>3D graphics</strong><span>Auto selects a starting quality and switches to Lite if movement stays slow.</span>
               <span><b>Full</b>: sharpest view, 14,000 trees, drifting cloud shadows and summit snow.</span>
               <span><b>Lite</b>: lighter scene at 30 fps for older laptops and phones. Same journey, same content.</span>
             </div>

@@ -12,24 +12,8 @@ export function RouteChoice() {
       scrollY > 12
     )
       return;
-    const stop = () => {
-      window.removeEventListener("scroll", scroll);
-      document.removeEventListener("click", link, true);
-      window.removeEventListener("hashchange", stop);
-    };
-    function link(e: MouseEvent) {
-      if ((e.target as Element).closest('a[href^="#"]')) stop();
-    }
-    function scroll() {
-      if (scrollY < 16) return;
-      stop();
-      if (location.hash || scrollY > innerHeight) return;
-      box.showModal();
-    }
-    window.addEventListener("scroll", scroll, { passive: true });
-    document.addEventListener("click", link, true);
-    window.addEventListener("hashchange", stop);
-    return stop;
+    box.showModal();
+    return () => box.close();
   }, []);
   return (
     <dialog className="choice" ref={dialog} aria-labelledby="choice-title">
@@ -40,7 +24,7 @@ export function RouteChoice() {
         >
           ×
         </button>
-        <span className="choice-label">STEVEN KISS · PORTFOLIO</span>
+        <span className="choice-label">STEVEN KISS · MACHINE LEARNING</span>
         <h2 id="choice-title">Choose your route</h2>
         <div className="paths">
           <a href="/climb/">
@@ -56,7 +40,7 @@ export function RouteChoice() {
           <button autoFocus>
             <img src="/sunrise.webp" alt="" />
             <strong>
-              Compact view <span>↓</span>
+              Compact view <span>→</span>
             </strong>
             <span>
               Scan my experience, browse projects and open papers or my résumé.

@@ -389,3 +389,11 @@ main, .topbar, .altimeter { position: relative; z-index: 1; }
 
 @media(max-width:960px){.site .footnote{padding-right:76px}.site .foot{padding-bottom:66px}}
 @media(max-width:960px){.site .altimeter{display:none}}
+
+.site .topbar-inner{gap:10px 14px}
+.site .nav{gap:4px 14px;letter-spacing:.04em}
+.site .gfx button{padding:0 9px;font-size:10px}
+.site .gfx-help:focus{outline:none}
+@media(max-width:1200px){.site .nav{order:4;width:100%;justify-content:center}.site .nav a{padding:2px 0}}
+@media(max-width:680px){.site .gfx{order:3;margin:auto}.site .gfx-help{display:none}.site .heli{font-size:10px;letter-spacing:0;padding:8px 10px}.site .heli svg{display:none}.site .topbar-inner{gap:6px}.site .view-switch>*{padding:0 6px}}
+@media(max-width:355px){.site .topbar-inner{justify-content:center}.site .heli{font-size:9px;padding:7px}}

@@ -1,3 +1,4 @@
+import {ViewSwitch} from "./ViewSwitch";
 import { Practice, Sketch } from "./Samples";
 import { RouteChoice } from "./RouteChoice";
 import { useState, useRef, useEffect } from "react";
@@ -72,7 +73,7 @@ function Header() {
         if (!e.currentTarget.contains(e.relatedTarget)) set(false);
       }}
     >
-      <div className="frame head">
+      <div className="frame head"><ViewSwitch/>
         <a href="#top" className="logo" onClick={() => set(false)}>
           <Icon name="mountain" />
           Steven Kiss
@@ -99,9 +100,7 @@ function Header() {
               </a>
             ),
           )}
-          <a className="mode" href="/climb/">
-            3D journey
-          </a>
+
         </nav>
         <a className="cv" href={pdf}>
           Résumé <Icon name="out" />

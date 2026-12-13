@@ -60,7 +60,7 @@ try {
   });
   for (const width of [320, 390, 760, 1024, 1360]) {
     await p.setViewportSize({ width, height: 844 });
-    await check(p, "/");
+    await check(p, "/?view=compact");
     assert.equal(await p.locator("canvas").count(), 0);
     if (width === 390) {
       await p.locator(".menu").focus();
@@ -91,7 +91,7 @@ try {
     }
   }
   await p.goto("/");
-  await p.mouse.wheel(0, 120);
+  assert.equal(await p.evaluate(() => scrollY), 0);
   await p.locator("dialog[open]").waitFor();
   await audit(p);
   await p.locator(".paths button").click();
@@ -132,6 +132,17 @@ try {
   await p.waitForURL("**/climb/#barafu");
   await check(p, "/climb/");
   await p.locator(".scene-fallback").first().waitFor();
+  assert.match(
+    await p.locator(".gfx [aria-pressed=true]").innerText(),
+    /AUTO.*LITE/i,
+  );
+  await p.locator(".gfx button").nth(1).click();
+  await p.reload();
+  assert.match(
+    await p.locator(".gfx [aria-pressed=true]").innerText(),
+    /^full$/i,
+  );
+  await p.locator(".gfx button").first().click();
   await p.locator(".map-toggle").click();
   await p.locator(".trailmap svg").waitFor();
   await p.locator(".map-toggle").click();

@@ -304,7 +304,7 @@ export class MountainScene {
   private pointer = new THREE.Vector2(); private pointerS = new THREE.Vector2();
   private raf = 0; private running = false; private disposed = false;
   private reduced: boolean; private quality: Quality; private mobile: boolean;
-  private perf = { t: 0, frames: 0, warm: 0, ratio: 1, maxRatio: 1, slowSent: false, lastRender: 0 };
+  private perf = { t: 0, frames: 0, warm: 0, ratio: 1, maxRatio: 1, slowSent: false, slowWindows: 0, fastWindows: 0, lastRender: 0 };
   private idle = false; private lastUi = 0; private lastCam = v3(); private lastPtr = new THREE.Vector2();
   private lastAlt = -1;
   onFirstFrame?: () => void;
@@ -322,7 +322,10 @@ export class MountainScene {
     this.elev = makeElevation(terrain);
 
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: hi, powerPreference: hi ? "high-performance" : "default" });
-    this.perf.maxRatio = Math.min(window.devicePixelRatio, hi ? (opts.mobile ? 1.5 : 1.75) : 1);
+    // Keep the drawing buffer bounded on high-DPI and large displays.
+    const budget = hi ? 1800000 : 900000;
+    this.perf.maxRatio = Math.min(window.devicePixelRatio, hi ? 1.5 : 1,
+      Math.max(0.5, Math.sqrt(budget / (innerWidth * innerHeight))));
     this.perf.ratio = this.perf.maxRatio;
     this.renderer.setPixelRatio(this.perf.ratio);
     this.renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
@@ -361,7 +364,7 @@ export class MountainScene {
     this.loop();
   }
 
-  setStop(s: number) { this.stop = Math.max(0, Math.min(STOP_COUNT - 1, s)); }
+  setStop(s: number) { if (this.stop !== s) this.idle = false; this.stop = Math.max(0, Math.min(STOP_COUNT - 1, s)); }
 
   /** Journey distance at scroll stops 0, 0.55 (Morum drop-off) and 1 (Shira 1): lets "Start the drive" pace by distance. */
   get routeStops() { return this.stopDist.slice(0, 3); }
@@ -371,8 +374,7 @@ export class MountainScene {
   setMotion(on: boolean) {
     if (on === this.motion) return;
     this.motion = on;
-    this.renderer.setPixelRatio(on ? Math.min(this.perf.ratio, 1) : this.perf.ratio);
-    this.resize();
+    // Keep the same buffer during the drive. Adaptive resolution also samples this motion.
   }
   /** Jump straight to a stop with no fly-through (used for rendered stills). */
   jump(s: number) { this.setStop(s); this.sS = this.stop; this.camInit = false; }
@@ -909,17 +911,23 @@ export class MountainScene {
   private adaptResolution(dt: number) {
     const p = this.perf;
     p.warm += dt; if (p.warm < 1.2) return;
-    // Only judge speed over frames that are actually animating. Idle frames run at a deliberately
-    // low rate, and a window mixing them with the first moving frames looked "slow", so the
-    // resolution dropped (a resize hitch) right as a drive or scroll began.
-    if (this.idle || this.motion) { p.t = 0; p.frames = 0; return; }
+    // Count active time across short scrolls, excluding intentionally paced idle frames.
+    if (this.idle && !this.motion) return;
     p.t += dt; p.frames++;
-    if (p.t < 1) return;
-    const fps = p.frames / p.t; p.t = 0; p.frames = 0;
-    const hi = this.quality === "high", floor = hi ? 0.75 : 0.65, want = hi ? 45 : 26, good = hi ? 58 : 30;
-    if (fps < want && p.ratio > floor) { p.ratio = Math.max(floor, p.ratio - 0.15); this.renderer.setPixelRatio(p.ratio); this.resize(); }
-    else if (fps >= good && p.ratio < p.maxRatio) { p.ratio = Math.min(p.maxRatio, p.ratio + 0.1); this.renderer.setPixelRatio(p.ratio); this.resize(); }
-    if (hi && fps < 24 && p.ratio <= floor && !p.slowSent) { p.slowSent = true; this.onSlow?.(); }
+    if (p.t < 0.8) return;
+    const fps = p.frames / p.t;
+    p.t = 0; p.frames = 0;
+    const hi = this.quality === "high";
+    const floor = Math.min(p.maxRatio,hi ? .75 : .6);
+    p.slowWindows = fps < 29 ? p.slowWindows+1 : 0;
+    p.fastWindows = fps >= (hi ? 57 : 29) ? p.fastWindows+1 : 0;
+    const previous = p.ratio;
+    if(fps < (hi ? 43 : 24)) p.ratio=Math.max(floor,p.ratio-.2);
+    else if(p.fastWindows>=4){p.ratio=Math.min(p.maxRatio,p.ratio+.1);p.fastWindows=0}
+    if(previous!==p.ratio)this.renderer.setPixelRatio(p.ratio);
+    if(hi && p.slowWindows>=2 && p.ratio<=floor && !p.slowSent){
+      p.slowSent=true; this.onSlow?.();
+    }
   }
 
   dispose() {

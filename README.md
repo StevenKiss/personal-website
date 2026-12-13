@@ -1,6 +1,8 @@
 # Steven Kiss — Machine learning portfolio
 
-The first scroll on the illustrated homepage opens a choice between the original 3D expedition at `/climb/` and the compact portfolio. Direct section links and `/?view=compact` skip the prompt. Both views use the same career records and thumbnails. The case studies are under `/work/`.
+Opening the homepage presents a choice between the original 3D expedition at `/climb/` and the compact portfolio. Direct section links and `/?view=compact` skip the prompt. Both views use the same career records and thumbnails. The case studies are under `/work/`.
+
+Graphics default to Auto on the journey. Full and Lite are manual overrides stored in the browser. Auto uses local device hints and reduces quality after sustained slow motion.
 
 ## Local development
 
