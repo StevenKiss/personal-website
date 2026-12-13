@@ -135,9 +135,12 @@ try {
   await p.locator(".map-toggle").click();
   await p.locator(".trailmap svg").waitFor();
   await p.locator(".map-toggle").click();
-  await p.locator(".jump").selectOption("barranco");
-  await p.waitForURL("**/#barranco");
-  await p.locator("#barranco summary").first().click();
+  await p.goto("/climb/#barranco");
+  await p.locator("#barranco .pitches").first().waitFor();
+  assert.equal(await p.locator(".route details,.crag details").count(), 0);
+  assert.equal(await p.locator(".trail-thumb img").count(), 4);
+  assert.equal(await p.locator(".poster-thumb").count(), 5);
+  assert.equal(await p.locator(".crag").count(), 8);
   await audit(p);
   await p.locator(".heli").click();
   await p.locator(".text-resume summary").click();

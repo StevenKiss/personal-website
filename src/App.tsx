@@ -13,7 +13,6 @@ const emit = (s: number) => { climb.s = s; climb.listeners.forEach((l) => l(s));
 // Real Lemosho elevations (feet) and place names for each page stop.
 const STOP_ALT = [7380, 11844, 12631, 12795, 15331, 19341, 12959, 9800, 7200, 5381];
 const chapters = ["Trailhead", "MITRE & NSIC", "Kimberly-Clark", "ChiPT & TMIC", "Ibotta & MI.N.DS", "Summit & contact", "Projects", "Papers", "Coursework", "About"];
-const anchors = ["main", ...ZONES.map(z=>z.id), "summit", "crags", "register", "coursework", "basecamp"];
 const STOP_NAME = ["Londorossi Gate", "Shira 1 Camp", "Shira 2 Camp", "Barranco Camp", "Barafu Camp", "Uhuru Peak", "Millennium Camp", "Mweka Trail", "Rainforest", "Mweka Gate"];
 const ASCENT: Zone[] = ZONES; // Shira 1 → Barafu
 
@@ -45,11 +44,9 @@ function useClimbDriver(active: boolean) {
     };
     const on = () => { if (!raf) raf = requestAnimationFrame(measure); };
     measure();
-    const resize = new ResizeObserver(on);
-    resize.observe(document.body);
     window.addEventListener("scroll", on, { passive: true });
     window.addEventListener("resize", on);
-    return () => { resize.disconnect(); window.removeEventListener("scroll", on); window.removeEventListener("resize", on); cancelAnimationFrame(raf); };
+    return () => { window.removeEventListener("scroll", on); window.removeEventListener("resize", on); cancelAnimationFrame(raf); };
   }, [active]);
 }
 
@@ -103,7 +100,7 @@ function Site() {
   const toggleHeli = () => { setHeli((h) => !h); window.scrollTo(0, 0); };
   // Content renders after the browser's own hash jump, so honor deep links like /#summit ourselves.
   useEffect(() => {
-    const id = location.hash.slice(1);
+    const id = decodeURIComponent(location.hash.slice(1));
     if (id) document.getElementById(id)?.scrollIntoView({ behavior: "instant" as ScrollBehavior });
   }, []);
 
@@ -126,7 +123,7 @@ function Site() {
             </div>
           )}
           <main id="main">
-            <Hero />
+            <Hero onHeli={toggleHeli} />
             {ASCENT.map((z, i) => <ZoneStop key={z.id} zone={z} stop={i + 1} />)}
             <SummitStop onHeli={toggleHeli} />
             <SideCrags />
@@ -207,10 +204,14 @@ function Header({ heli, onHeli, quality, onQuality }: { heli: boolean; onHeli: (
           <span>← Compact view</span>
         </a>
         {!heli && (
-          <select className="jump" value="" aria-label="Jump to a chapter" onChange={e=>{ const id=e.target.value; if(id) location.hash=id; }}>
-            <option value="" disabled>Jump to a chapter</option>
-            {chapters.map((label,i)=><option key={label} value={anchors[i]}>{label} · {STOP_NAME[i]}</option>)}
-          </select>
+          <nav aria-label="Sections" className="nav">
+            <a href="#shira1">Experience</a>
+            <a href="#summit">Summit</a>
+            <a href="#crags">Projects</a>
+            <a href="#register">Papers/Posters</a>
+            <a href="#coursework">Coursework</a>
+            <a href="#basecamp">About</a>
+          </nav>
         )}
         {!heli && (
           <div className="gfx" role="group" aria-label="3D graphics quality" aria-describedby="gfx-help">
@@ -242,7 +243,7 @@ function Header({ heli, onHeli, quality, onQuality }: { heli: boolean; onHeli: (
    It is paced by distance along the route, not by scroll pixels: the road takes 55% of the scroll
    but 76% of the distance, so pixel pacing made the jeep race and then the hiker crawl, which read
    as a lurch at the drop-off. Any wheel, touch or key press hands control back. */
-const DRIVE_MS = 2800;
+const DRIVE_MS = 4500;
 const driveHooks: { route?: number[]; motion?: (on: boolean) => void } = {};
 function driveTo(id: string) {
   const el = document.getElementById(id);
@@ -304,7 +305,7 @@ function driveTo(id: string) {
 }
 const onDrive = (e: React.MouseEvent<HTMLAnchorElement>) => { e.preventDefault(); driveTo("shira1"); };
 
-function Hero() {
+function Hero({ onHeli }: { onHeli: () => void }) {
   return (
     <section className="stop hero" data-stop="0" aria-labelledby="hero-h">
       <div className="wrap">
@@ -315,13 +316,17 @@ function Hero() {
           </div>
           <h1 id="hero-h">Steven Kiss</h1>
           <p className="tagline">Machine learning engineer &amp; researcher</p>
-          <p className="lede">I reached the summit of Kilimanjaro at 6:51 am on January 3, 2026. Follow my route from the rainforest to the crater rim, with a chapter of my career at each camp.</p>
+          <p className="lede">I fine-tune LLMs into recommenders, build retrieval systems people actually use, and research how language models build knowledge. BS/MS Computer Science at Purdue.</p>
+          <ul className="proof" aria-label="Highlights">
+            <li><a href="#barranco"><b>1st</b> AI Forge Showcase</a></li>
+            <li><a href="#barranco"><b>1st</b> BME Research Symposium</a></li>
+          </ul>
           <div className="cta-row">
             <a className="cta primary" href="#shira1" onClick={onDrive}>Start the drive <span aria-hidden="true">↓</span></a>
-
-            <a className="cta ghost" href="#summit">Jump to summit</a>
+            <button className="cta" onClick={onHeli}>Heli drop · Résumé</button>
+            <a className="cta ghost" href="#summit">Get in touch</a>
           </div>
-          <p className="footnote">Scroll to travel the route or jump directly to a chapter.</p>
+          <p className="footnote">I reached Uhuru Peak at 6:51 am on January 3, 2026, on the 7-day Lemosho route. This site retraces that climb camp by camp: one camp for each chapter of my career.</p>
         </div>
       </div>
       <a className="scroll-cue" href="#shira1" onClick={onDrive} aria-label="Scroll to start the climb"><span /></a>
@@ -355,22 +360,22 @@ function RouteCard({ r }: { r: Route }) {
           <h3>{r.org}</h3>
           <span className="role">{r.role}</span>
         </div>
-
+        <div className="grade" title="Route grade: how hard the problem was">
+          <span className="mono-label muted">GRADE</span>
+          <span className="grade-chip">{r.grade}</span>
+        </div>
       </div>
-      <div className="mono-meta"><span>{r.when}</span><span>{r.where}</span></div>
+      <div className="mono-meta"><span>FIRST ASCENT · {r.when}</span><span>{r.where}</span></div>
       <div className="bolts">
-        {r.bolts.slice(0,1).map((b) => <div key={b.l} className="bolt"><span className="bolt-n">{b.n}</span><span className="bolt-l">{b.l}</span></div>)}
+        {r.bolts.map((b) => <div key={b.l} className="bolt"><span className="bolt-n">{b.n}</span><span className="bolt-l">{b.l}</span></div>)}
       </div>
-      <details className="trail-extra"><summary>More details</summary>
-      {r.bolts.slice(1).map(b=><p key={b.l}><b>{b.n}</b> {b.l}</p>)}
       <ul className="pitches">{r.pitches.map((p) => <li key={p}>{p}</li>)}</ul>
-      <div className="rack"><span className="mono-label muted">TOOLS</span>{r.rack.map((t) => <span key={t} className="chip">{t}</span>)}</div>
+      <div className="rack"><span className="mono-label muted">RACK</span>{r.rack.map((t) => <span key={t} className="chip">{t}</span>)}</div>
       {r.photos && (
         <div className="route-photos">
           {r.photos.map((p) => <a key={p.src} href={p.src} target="_blank" rel="noreferrer"><img {...pic(p.src, "(min-width: 1100px) 230px, 45vw")} alt={p.alt} loading="lazy" /></a>)}
         </div>
       )}
-      </details>
       {(r.caseStudy || r.links) && (
         <div className="route-links">
           {r.caseStudy && <a className="case-link" href={r.caseStudy}>Read the case study <span aria-hidden="true">→</span></a>}
@@ -409,6 +414,12 @@ function SummitStop({ onHeli }: { onHeli: () => void }) {
 }
 
 /* ------------------------------ side crags ------------------------------ */
+const projectPreviews: Record<string,string> = {
+  RepML: "/previews/rep.webp",
+  Rebalancer: "/previews/rebalancer.webp",
+  DoodleVault: "/previews/doodle.webp",
+  "Hanzi Practice App": "/previews/hanzi.webp",
+};
 function SideCrags() {
   return (
     <section id="crags" className="stop" data-stop="6" style={{ ["--accent" as string]: "#f2a65a" }} aria-labelledby="crags-h">
@@ -416,35 +427,30 @@ function SideCrags() {
         <div className="panel wide reveal">
           <div className="zone-head">
             <span className="mono-label accent">PROJECTS · DESCENT · MILLENNIUM CAMP · 12,959 FT</span>
-            <h2 id="crags-h">Projects</h2>
-
+            <h2 id="crags-h">Side crags</h2>
+            <p className="muted">Things I built for fun on rest days, graded like boulder problems: short, hard, and worth another try. Internships and research are on the climb above: <a className="inline-link" href="#shira1" onClick={(e) => { e.preventDefault(); glideToStop(1); }}>see my experience ↑</a></p>
           </div>
-          <ProjectGrid items={CRAGS.slice(0,4)} featured />
-          <details className="trail-extra"><summary>More projects ({CRAGS.length-4})</summary>
-            <ProjectGrid items={CRAGS.slice(4)} />
-          </details>
-
+          <div className="crag-grid">
+            {CRAGS.map((c) => (
+              <article key={c.name} className="crag">
+                {projectPreviews[c.name] && <a className="trail-thumb" href={c.href ?? projectPreviews[c.name]} target="_blank" rel="noreferrer">
+                  <img src={projectPreviews[c.name]} alt={c.name+" preview"} loading="lazy" width="930" height="600" />
+                </a>}
+                <div className="crag-head"><h3>{c.name}</h3><span className="v-chip">{c.grade}</span></div>
+                <span className="mono-label muted">{c.when}</span>
+                <p>{c.desc}</p>
+                <ul className="crag-points">{c.points.map((p) => <li key={p}>{p}</li>)}</ul>
+                <div className="rack">{c.rack.map((t) => <span key={t} className="chip sm">{t}</span>)}</div>
+                {c.href && <a className="paper-link" href={c.href} target="_blank" rel="noreferrer">{c.hrefLabel ?? "View the code"} <span aria-hidden="true">↗</span></a>}
+                {!c.href && c.private && <span className="mono-label muted crag-private">{c.private.toUpperCase()}</span>}
+              </article>
+            ))}
+          </div>
         </div>
       </div>
     </section>
   );
 }
-
-function ProjectGrid({items,featured=false}:{items:typeof CRAGS;featured?:boolean}){return (<div className="crag-grid">
-            {items.map((c,i) => (
-              <article key={c.name} className="crag">
-                {featured&&<a className="trail-thumb" href={c.href??"/previews/rebalancer.webp"} target="_blank" rel="noreferrer"><img src={"/previews/"+["rep","rebalancer","doodle","hanzi"][i]+".webp"} alt={c.name+" preview"} loading="lazy" width="930" height="600"/></a>}
-                <h3>{c.name}</h3>
-                <span className="mono-label muted">{c.when}</span>
-                <p>{c.desc}</p>
-                <details className="trail-extra"><summary>Implementation</summary><ul className="crag-points">{c.points.map((p) => <li key={p}>{p}</li>)}</ul>
-                <div className="rack">{c.rack.map((t) => <span key={t} className="chip sm">{t}</span>)}</div>
-                </details>
-                {c.href && <a className="paper-link" href={c.href} target="_blank" rel="noreferrer">{c.hrefLabel ?? "View the code"} <span aria-hidden="true">↗</span></a>}
-                {!c.href && c.private && <span className="mono-label muted crag-private">{c.private.toUpperCase()}</span>}
-              </article>
-            ))}
-          </div>);}
 
 function TrailRegister() {
   return (
@@ -453,13 +459,13 @@ function TrailRegister() {
         <div className="panel wide reveal">
           <div className="zone-head">
             <span className="mono-label accent">PAPERS/POSTERS · MWEKA TRAIL · SIGNED IN ALONG THE WAY</span>
-            <h2 id="register-h">Papers &amp; posters</h2>
+            <h2 id="register-h">Trail register</h2>
             <p className="muted">Papers and posters from research and coursework.</p>
           </div>
           <div className="paper-grid">
             {PAPERS.map((p) => (
               <a key={p.title} className="paper" href={p.href} target="_blank" rel="noreferrer">
-                <img className="poster-thumb" src={p.href?.replace("/papers/","/previews/").replace(".pdf",".png")} alt="" loading="lazy"/>
+                <img className="poster-thumb" src={p.href?.replace("/papers/", "/previews/").replace(".pdf", ".png")} alt="" loading="lazy" />
                 <span className="mono-label brown">{p.kind}</span>
                 <strong>{p.title}</strong>
                 <span className="paper-desc">{p.desc}</span>
@@ -487,7 +493,7 @@ function TrainingLog() {
           <div className="gpa-row">
             <div className="gpa"><span className="gpa-n">{GPA}</span><span className="mono-label muted">CUMULATIVE GPA</span></div>
           </div>
-          <details className="trail-extra"><summary>Explore course grades</summary><div className="course-groups">
+          <div className="course-groups">
             {COURSE_GROUPS.map((g) => (
               <div key={g.name} className="course-group">
                 <h3>{g.name}</h3>
@@ -505,7 +511,7 @@ function TrainingLog() {
                 </ul>
               </div>
             ))}
-          </div></details>
+          </div>
         </div>
       </div>
     </section>
@@ -574,7 +580,7 @@ function BaseCamp() {
           <a className="mono-label" href="#main">↑ Back to the trailhead</a>
           <p className="credit">
             Terrain &amp; satellite imagery: <a href="https://skfb.ly/6UsZJ" target="_blank" rel="noreferrer">“Mount Kilimanjaro, Tanzania, Africa 3D”</a> by Nate Loper,
-            licensed under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a>. Adapted into a height map with a procedural extension of the lower slopes.
+            licensed under <a href="http://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a>. Adapted into a height map with a procedural extension of the lower slopes.
           </p>
         </div>
       </footer>
@@ -625,7 +631,7 @@ function Resume() {
       <div className="resume-inner">
         <div className="resume-bar">
           <div className="stack-10">
-            <span className="mono-label brown">HELI DROP · STEVEN KISS</span>
+            <span className="mono-label brown">HELI DROP · LAST UPDATED {UPDATED.toUpperCase()}</span>
             <h1>Résumé</h1>
           </div>
           <div className="resume-actions">
@@ -676,7 +682,7 @@ function glideToStop(i: number) {
   // Scroll snap would pull a programmatic glide to the nearest camp mid-way: pause it while moving.
   const root = document.documentElement, snap = root.style.scrollSnapType;
   root.style.scrollSnapType = "none";
-  const ms = Math.min(1500, Math.max(520, 400 + Math.abs(dist) * 0.18));
+  const ms = Math.min(2600, Math.max(900, 700 + Math.abs(dist) * 0.25));
   const ease = (t: number) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
   let raf = 0;
   const t0 = performance.now();
