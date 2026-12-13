@@ -74,10 +74,10 @@ try {
       await p.locator('nav a[href="#experience"]').click();
       assert.ok(p.url().endsWith("#experience"));
       await p.locator(".job summary").nth(1).click();
-      await p.locator(".explorer button").last().click();
+      await p.getByText("Pause Cedar shipments").click();
       assert.match(
-        await p.locator(".explorer b").innerText(),
-        /Does Maya Chen lead Cedar/,
+        await p.locator(".explorer output").innerText(),
+        /North could also face delays/,
       );
       await p.getByText("Try a workout").click();
       await p.getByText("Complete exercise").click();
@@ -114,12 +114,29 @@ try {
           .evaluate((e) => e.getBoundingClientRect().top),
       ) < 160,
     );
-    if (id !== "tmic") await p.locator(".explorer select").selectOption("1");
-    await p.locator(".explorer button").last().click();
-    assert.equal(
-      await p.locator(".explorer button").last().getAttribute("aria-pressed"),
-      "true",
-    );
+    const demo = p.locator(".explorer");
+    const click = (name) =>
+      demo.getByRole("button", { name, exact: true }).click();
+    const result = () => demo.locator("output").innerText();
+    if (id === "ibotta") {
+      await demo.locator("input").check();
+      await click("88");
+      assert.equal(
+        await demo.getByRole("button", { name: "5", exact: true }).count(),
+        0,
+      );
+      await click("9");
+      assert.match(await result(), /Decaf beans/);
+    } else if (id === "chipt") {
+      await click("Approve draft");
+      assert.match(await result(), /exception/);
+      await click("Edit to exclude exams");
+      assert.match(await result(), /Published/);
+    } else {
+      assert.match(await result(), /0.625/);
+      await demo.locator("input").fill("75");
+      assert.match(await result(), /0.750/);
+    }
     await audit(p);
   }
   await p.addInitScript(() => {

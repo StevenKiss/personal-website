@@ -4,11 +4,11 @@
 .cs-back { font-family: var(--mono); font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; text-decoration: none; color: var(--ink); border: 1.5px solid rgba(243,239,230,0.6); border-radius: 999px; padding: 0 16px; min-height: 40px; display: inline-flex; align-items: center; }
 .cs-back:hover { background: var(--ink); color: #141413; }
 
-.cs-hero { position: relative; background-size: cover; background-position: center; min-height: 72vh; display: flex; align-items: flex-end; }
+.cs-hero { position: relative; background-size: cover; background-position: center; min-height: 0; display: flex; align-items: flex-end; }
 .cs-hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(11,16,38,0.15) 0%, rgba(11,16,38,0.55) 55%, #0b1026 100%), linear-gradient(90deg, rgba(11,16,38,0.75), rgba(11,16,38,0) 70%); }
-.cs-hero-inner { position: relative; z-index: 1; display: flex; flex-direction: column; gap: 14px; padding-top: 140px; padding-bottom: 56px; width: 100%; max-width: 980px; margin: 0 auto; }
+.cs-hero-inner { position: relative; z-index: 1; display: flex; flex-direction: column; gap: 14px; padding-top: clamp(78px,9vw,120px); padding-bottom: 28px; width: 100%; max-width: 980px; margin: 0 auto; }
 .cs-org { font-family: var(--mono); font-size: 13px; font-weight: 700; letter-spacing: 0.06em; color: var(--accent); }
-.cs-hero h1 { font-weight: 900; font-size: clamp(38px, 5.4vw, 70px); line-height: 1; letter-spacing: -0.02em; text-shadow: 0 4px 30px rgba(0,0,0,0.4); }
+.cs-hero h1 { font-weight: 900; font-size: clamp(34px, 4.8vw, 62px); line-height: 1; letter-spacing: -0.02em; text-shadow: 0 4px 30px rgba(0,0,0,0.4); }
 .cs-lede { font-size: clamp(17px, 1.7vw, 21px); color: var(--ink-2); max-width: 760px; }
 .cs-when { font-family: var(--mono); font-size: 12px; letter-spacing: 0.06em; color: var(--muted); }
 
@@ -90,3 +90,5 @@
 @media (max-width: 700px) { .cs-photos { grid-template-columns: 1fr 1fr; } .cs-photos figure.wide { grid-column: 1 / -1; } }
 
 .study-nav{display:flex;gap:12px 22px;flex-wrap:wrap;padding:18px 0;color:var(--gold);font-weight:600}
+
+.study-nav{align-items:center;border-bottom:1px solid #ffffff26;margin-bottom:-24px}.study-nav a{padding:10px 0}.study-nav a:first-child{border-radius:24px;background:#ffca82;color:#101932;padding:11px 20px}.study-nav a:hover{text-decoration:underline}.cs-section .explorer{margin:12px 0 30px}.cs .cs-lede{max-width:68ch;color:#f4f5fa}

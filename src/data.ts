@@ -207,6 +207,7 @@ export const ZONES: Zone[] = [
           { n: "3", l: "filings selected for the benchmark · Apple, NVIDIA and AMD" },
         ],
         pitches: [
+          "We want to map how risk spreads through the market. If one supplier stops shipping, which companies depend on it indirectly? Answering that starts with getting the links between companies right.",
           "Our benchmark checks which relationships a model recovers, which it misses and whether it gets the direction right. A scorer checks that each quote appears in the filing. A reviewer checks that it supports the claim.",
           "I analyzed how models handle shared names and follow relationships across passages. These controlled tests help us spot two different failures — leaving someone out and assigning their facts to someone else.",
           "We’re preparing to compare one-pass extraction, critique and revision, and a staged approach. Live comparisons on the three filings are pending.",

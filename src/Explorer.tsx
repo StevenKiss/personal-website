@@ -1,256 +1,287 @@
 import { useState } from "react";
 import "./explorer.css";
 
-const examples = {
-  ibotta: {
-    title: "Follow one recommendation",
-    intro:
-      "Illustrative offers and IDs. Select a stage to trace the prediction.",
-    steps: [
-      [
-        "History",
-        "Oats → milk → coffee",
-        "A shopper’s previous offers give the model a sequence of choices.",
-      ],
-      [
-        "Encode",
-        "Coffee → [12, 6, 4]",
-        "Residual clustering assigns each offer group a short sequence of codes, from coarse to fine.",
-      ],
-      [
-        "Generate",
-        "[12] → [12, 6] → [12, 6, 9]",
-        "A prefix tree rules out continuations that cannot lead to an eligible offer.",
-      ],
-      [
-        "Decode",
-        "[12, 6, 9] → Espresso beans",
-        "The completed ID points back to a real offer group. This is one candidate in the ranked list.",
-      ],
-    ],
-  },
-  chipt: {
-    title: "Follow a student question",
-    intro: "An illustrative exchange using a fictional syllabus.",
-    steps: [
-      [
-        "Ask",
-        "Can I submit Lab 2 late?",
-        "The course determines which collection the assistant searches.",
-      ],
-      [
-        "Retrieve",
-        "Syllabus · page 4",
-        "“Labs have a 24-hour grace period. Exams do not.” The retriever returns this passage with a link to the page.",
-      ],
-      [
-        "Draft",
-        "Yes, within 24 hours. [p. 4]",
-        "The draft links to the original page so an instructor can check the answer.",
-      ],
-      [
-        "Review",
-        "Instructor → Student",
-        "An instructor reviews or edits the answer before the student sees it.",
-      ],
-    ],
-  },
-  tmic: {
-    title: "Compare feature combinations",
-    intro:
-      "Five-fold cross-validation on 311 patients. The small differences do not establish superiority.",
-    steps: [
-      [
-        "Core model",
-        "0.720 AUROC",
-        "Health records plus features from the pancreas and kidneys.",
-      ],
-      [
-        "Add veins",
-        "0.718 AUROC",
-        "Adding the splenic and portal veins changes mean AUROC by −0.002 relative to the core model.",
-      ],
-      [
-        "Add liver",
-        "0.713 AUROC",
-        "Including liver features gives a mean AUROC 0.007 below the core model.",
-      ],
-    ],
-  },
-  minds: {
-    title: "From a 10-K filing to a knowledge graph",
-    intro:
-      "Fictional example · “In May, Cedar acquired Vale. After the acquisition, Maya Chen became CEO of Vale.”",
-    steps: [
-      [
-        "Extract facts",
-        "Who acquired Vale?",
-        "Cedar did. Each arrow records one fact. The first links two companies and the second links a person to a company.",
-      ],
-      [
-        "Follow links",
-        "Who leads the business Cedar acquired?",
-        "Start at Cedar, follow the acquisition to Vale, then find the person who leads Vale. The graph connects the two sentences through the same company.",
-      ],
-      [
-        "Check evidence",
-        "Does Maya Chen lead Cedar?",
-        "The passage names Vale, not Cedar. Even a model that finds all three names can link the wrong company. Reviewers check every relationship against its source.",
-      ],
-    ],
-  },
-};
-
-function FeatureChart({ index }: { index: number }) {
-  const errors = [0.041, 0.043, 0.061];
+const offers = [
+  { name: "Espresso beans", code: [17, 203, 88, 5] },
+  { name: "Decaf beans", code: [17, 203, 88, 9] },
+  { name: "Cold brew", code: [17, 203, 91, 2] },
+  { name: "Green tea", code: [17, 210, 32, 1] },
+  { name: "Rolled oats", code: [42, 18, 77, 4] },
+];
+function Catalog() {
+  const [prefix, set] = useState<number[]>([17, 203]);
+  const [excluded, exclude] = useState(false);
+  const available = offers.filter((_, i) => !excluded || i !== 0);
+  const matches = (o: (typeof offers)[number]) =>
+    prefix.every((n, i) => o.code[i] === n);
+  const remaining = available.filter(matches);
+  const choices = [...new Set(remaining.map((o) => o.code[prefix.length]))];
   return (
-    <figure className="feature-chart">
-      <figcaption>Mean AUROC ± standard deviation</figcaption>
-      {examples.tmic.steps.map(([label, answer], i) => {
-        const value = parseFloat(answer);
-        return (
-          <div key={label} data-active={i === index}>
-            <span>{label}</span>
-            <div aria-hidden="true">
-              <i
-                style={{
-                  left: (value - errors[i]) * 100 + "%",
-                  width: errors[i] * 200 + "%",
-                }}
-              />
-            </div>
+    <>
+      <h3>Can the model recommend an expired offer?</h3>
+      <p>
+        Build a four-part offer ID. You’re choosing the next token in place of
+        the model. Only tokens that lead to an eligible offer are available.
+      </p>
+      <label>
+        <input
+          type="checkbox"
+          checked={excluded}
+          onChange={(e) => {
+            exclude(e.target.checked);
+            set([17, 203]);
+          }}
+        />{" "}
+        Expire the espresso offer
+      </label>
+      <div className="offer-list">
+        {offers.map((o, i) => (
+          <div key={o.name} data-muted={!remaining.includes(o)}>
             <span>
-              {value.toFixed(3)} ± {errors[i].toFixed(3)}
+              {o.name}
+              {excluded && i === 0 ? " · expired" : ""}
             </span>
+            <code>
+              {o.code.map((n, j) => (
+                <span key={j} data-match={matches(o) && j < prefix.length}>
+                  {n}
+                </span>
+              ))}
+            </code>
           </div>
-        );
-      })}
+        ))}
+      </div>
+      <output>
+        {prefix.length === 4
+          ? "Selected offer · " + remaining[0].name
+          : remaining.length +
+            " eligible offers · choose token " +
+            (prefix.length + 1)}
+      </output>
+      <div className="actions-lab">
+        {prefix.length < 4 &&
+          choices.map((n) => (
+            <button key={n} onClick={() => set([...prefix, n])}>
+              {n}
+            </button>
+          ))}
+        <button
+          disabled={!prefix.length}
+          onClick={() => set(prefix.slice(0, -1))}
+        >
+          Back
+        </button>
+        <button onClick={() => set([])}>Start over</button>
+      </div>
+      <p>
+        Try 88 with and without the expiration. Code 5 disappears when espresso
+        expires, but 9 still reaches decaf. A prefix tree makes this check at
+        every step of generation.
+      </p>
       <small>
-        Scale 0–1 · Longer lines indicate more variation across folds.
+        Illustrative catalog and codes. This demonstrates eligibility filtering,
+        not model scoring.
       </small>
-    </figure>
+    </>
   );
 }
 
-const paths = {
-  ibotta: ["Past offers", "ID sequence", "Llama 3.2", "Next offer"],
-  chipt: ["Student", "Course index", "Cited answer", "Instructor"],
-};
-export function Explorer({ id }: { id: keyof typeof examples }) {
-  const [index, set] = useState(0);
-  const [alternate, choose] = useState(false);
-  const { title, intro } = examples[id];
-  const steps =
-    alternate && id === "ibotta"
-      ? [
-          [
-            "History",
-            "Apples → bananas → yogurt",
-            "This sample shopper chose fruit and yogurt. The following codes are invented for illustration.",
-          ],
-          [
-            "Encode",
-            "Yogurt → [8, 3, 2]",
-            "Similar offers share early codes. Changing purchase history changes the sequence fed to the model.",
-          ],
-          [
-            "Generate",
-            "[8] → [8, 3] → [8, 3, 7]",
-            "Only eligible continuations survive. A code outside the catalog cannot be selected.",
-          ],
-          [
-            "Decode",
-            "[8, 3, 7] → Greek yogurt",
-            "The final ID resolves to a candidate offer, not a guarantee of what the shopper will buy.",
-          ],
-        ]
-      : alternate && id === "chipt"
-        ? [
-            [
-              "Ask",
-              "Can I take an exam a day late?",
-              "Changing the question changes which policy the answer needs to address.",
-            ],
-            [
-              "Retrieve",
-              "Syllabus · page 4",
-              "“Labs have a 24-hour grace period. Exams do not.” The same passage covers both policies.",
-            ],
-            [
-              "Draft",
-              "No, the grace period only covers labs. [p. 4]",
-              "The answer needs to distinguish exams from lab assignments.",
-            ],
-            [
-              "Review",
-              "Instructor → Student",
-              "Course staff can verify the exception and clarify any other arrangements before publishing.",
-            ],
-          ]
-        : examples[id].steps;
-  const [, answer, detail] = steps[index];
+function Review() {
+  const [exam, change] = useState(true);
+  const [choice, select] = useState<number | null>(null);
+  const [published, publish] = useState(false);
+  const question = exam
+    ? "Can I take the exam a day late?"
+    : "Can I submit Lab 2 a day late?";
+  const answers = [
+    "Yes, the 24-hour grace period applies.",
+    "No, exams are excluded from the grace period.",
+  ];
+  const correct = exam ? 1 : 0;
   return (
-    <div className="explorer">
-      <h3>{title}</h3>
-      <p>{intro}</p>
-      {(id === "ibotta" || id === "chipt") && (
-        <label>
-          Sample {id === "ibotta" ? "history" : "question"}{" "}
-          <select
-            value={Number(alternate)}
-            onChange={(e) => choose(e.target.value === "1")}
+    <>
+      <h3>Would you publish this answer?</h3>
+      <p>
+        Act as course staff. Check the draft against the retrieved passage
+        before it reaches the student.
+      </p>
+      <div className="actions-lab">
+        {["Exam", "Lab"].map((s, i) => (
+          <button
+            key={s}
+            aria-pressed={exam === (i === 0)}
+            onClick={() => {
+              change(i === 0);
+              select(null);
+              publish(false);
+            }}
           >
-            <option value="0">
-              {id === "ibotta" ? "Coffee shopper" : "Late lab"}
-            </option>
-            <option value="1">
-              {id === "ibotta" ? "Yogurt shopper" : "Late exam"}
-            </option>
-          </select>
-        </label>
-      )}
-      <div role="group" aria-label={title}>
-        {steps.map(([label], i) => (
-          <button key={label} aria-pressed={index === i} onClick={() => set(i)}>
-            {label}
+            {s} question
           </button>
         ))}
       </div>
-      {id === "tmic" && <FeatureChart index={index} />}
-      {(id === "chipt" || id === "ibotta") && (
-        <ol className="journey" aria-label="Pipeline">
-          {paths[id].map((stage, i) => (
-            <li
-              key={stage}
-              aria-current={index === i ? "step" : undefined}
-              data-lit={i <= index}
-            >
-              {stage}
-            </li>
-          ))}
-        </ol>
-      )}
-      <div aria-live="polite">
-        <b>{answer}</b>
-        {id === "minds" && (
-          <div className="filing-graph">
-            <div>
-              <span>Cedar</span>
-              <strong>acquired →</strong>
-              <span>Vale</span>
-            </div>
-            <div>
-              <span>Maya Chen</span>
-              <strong>leads →</strong>
-              <span>Vale</span>
-            </div>
-            {index === 2 && (
-              <blockquote>“Maya Chen became CEO of Vale.”</blockquote>
-            )}
+      <blockquote>
+        <small>Student</small>
+        {question}
+      </blockquote>
+      <blockquote>
+        <small>Retrieved source · Syllabus, page 4</small>“Lab submissions have
+        a 24-hour grace period. Exams are excluded.”
+      </blockquote>
+      {published ? (
+        <output>
+          Published with citation · {answers[correct]} [Syllabus, p. 4]
+        </output>
+      ) : (
+        <>
+          <blockquote>
+            <small>AI draft · private</small>
+            {answers[0]}
+          </blockquote>
+          <div className="actions-lab">
+            {["Approve draft", "Edit to exclude exams"].map((v, i) => (
+              <button
+                key={v}
+                onClick={() => {
+                  select(i);
+                  publish(i === correct);
+                }}
+              >
+                {v}
+              </button>
+            ))}
           </div>
-        )}
-        <p>{detail}</p>
+          {choice !== null && (
+            <output>
+              {exam
+                ? "Check the exception in the second sentence. The draft applies the lab rule to an exam."
+                : "The student asked about a lab. The first sentence supports the original draft."}
+            </output>
+          )}
+        </>
+      )}
+      <p>
+        The same passage answers both questions. A retrieval benchmark would
+        count both as hits even if the draft misread the exception.
+      </p>
+      <small>Fictional course policy. Decisions stay in this browser.</small>
+    </>
+  );
+}
+
+function Ranking() {
+  const [score, set] = useState(55);
+  const negatives = [25, 45, 65, 85],
+    positives = [75, score];
+  const wins = positives
+    .flatMap((p) => negatives.map((n) => (p > n ? 1 : p === n ? 0.5 : 0)))
+    .reduce<number>((a, b) => a + b, 0);
+  return (
+    <>
+      <h3>What does AUROC measure?</h3>
+      <p>
+        Imagine six fictional cases. Two had the outcome we’re trying to predict
+        and four did not. Compare each positive case with each negative case.
+        Does the model rank the positive case higher?
+      </p>
+      <label>
+        Score for case B · {score}
+        <input
+          type="range"
+          min="0"
+          max="100"
+          value={score}
+          onChange={(e) => set(Number(e.target.value))}
+        />
+      </label>
+      <table>
+        <caption>
+          Eight comparisons · higher scores favor the target outcome
+        </caption>
+        <thead>
+          <tr>
+            <th scope="col">Case</th>
+            {negatives.map((n) => (
+              <th key={n} scope="col">
+                {n}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {positives.map((p, i) => (
+            <tr key={i}>
+              <th scope="row">
+                {i ? "B" : "A"} · {p}
+              </th>
+              {negatives.map((n) => (
+                <td key={n} data-win={p > n}>
+                  {p > n ? "Win" : p === n ? "Tie" : "Loss"}
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <output>
+        {wins} / 8 = {(wins / 8).toFixed(3)} AUROC
+      </output>
+      <p>
+        Move B from 55 to 75. One comparison changes, raising AUROC by 0.125. A
+        tie earns half a point. This measures ordering across pairs, so a score
+        of 0.72 doesn’t mean 72% of predictions were correct.
+      </p>
+      <small>
+        Teaching example only. The research results below use the actual study
+        cohort.
+      </small>
+    </>
+  );
+}
+
+function Graph() {
+  const [shock, set] = useState(false);
+  return (
+    <>
+      <h3>Who depends on a supplier two steps away?</h3>
+      <p>
+        Two fictional annual reports describe separate links. Combining them
+        reveals an indirect dependency.
+      </p>
+      <blockquote>
+        <small>Vale · Form 10-K</small>“We source battery cells from Cedar.”
+      </blockquote>
+      <blockquote>
+        <small>North · Form 10-K</small>“Vale supplies the battery packs used in
+        our vans.”
+      </blockquote>
+      <div className="network" data-shock={shock}>
+        <span>Cedar</span> <div>cells</div> <span>Vale</span> <div>packs</div>{" "}
+        <span>North</span>
       </div>
+      <button aria-pressed={shock} onClick={() => set(!shock)}>
+        {shock ? "Reset scenario" : "Pause Cedar shipments"}
+      </button>
+      <output>
+        {shock
+          ? "Vale is directly exposed. North could also face delays through Vale."
+          : "Cedar supplies Vale. North buys from Vale, even though its filing never names Cedar."}
+      </output>
+      <p>
+        To estimate the impact, we’d need more evidence about inventory,
+        substitute suppliers and timing. The graph identifies a path to
+        investigate.
+      </p>
+    </>
+  );
+}
+const demos = { ibotta: Catalog, chipt: Review, tmic: Ranking, minds: Graph };
+export function Explorer({ id }: { id: keyof typeof demos }) {
+  const Demo = demos[id];
+  return (
+    <div className="explorer">
+      <small>Interactive example</small>
+      <Demo />
     </div>
   );
 }

@@ -16,7 +16,7 @@ function CasePage() {
       <a className="skip" href="#cs-main">Skip to content</a>
       <header className="topbar">
         <div className="wrap topbar-inner">
-          <a href="/" className="brand">
+          <a href="/?view=compact" className="brand">
             <svg width="28" height="28" viewBox="0 0 34 34" aria-hidden="true">
               <path d="M2 30 L13 10 L18 17 L22 12 L32 30 Z" fill="none" stroke="#f2c46d" strokeWidth="2.2" strokeLinejoin="round" />
               <path d="M11 14 L13 10 L15.5 13.5" fill="none" stroke="#f3efe6" strokeWidth="2.2" strokeLinejoin="round" />
@@ -36,7 +36,7 @@ function CasePage() {
         </div>
       </div>
       <main id="cs-main" className="wrap cs-main">
-        <nav className="study-nav" aria-label="Case study"><a href="#challenge">Challenge</a><a href="#approach">Interactive example</a><a href="#results">Results</a></nav>
+        <nav className="study-nav" aria-label="Case study"><a href="#approach">Try the example ↓</a><a href="#challenge">Problem</a><a href="#results">Results</a>{id!=="ibotta" && <a href={id==="chipt"?"/papers/rag-chipt-poster.pdf":"/papers/medical-imaging-poster.pdf"}>Poster PDF</a>}{id==="chipt" && <a href="#presentation">Watch the talk</a>}</nav>
         {c.body}
         <section className="cs-section" aria-labelledby="stack-h">
           <span className="cs-kicker">TECH STACK</span>

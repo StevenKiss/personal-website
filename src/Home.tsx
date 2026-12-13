@@ -187,7 +187,7 @@ const work = [
   ],
   [
     "MI.N.DS Lab, Purdue",
-    "At Purdue, I work on Corpus2Graph. We’re building searchable knowledge graphs from large collections of documents, starting with SEC Form 10-K annual reports. The goal is to trace relationships between companies and people back to the passages that support them.",
+    "At Purdue, I help build Corpus2Graph. We’re extracting relationships from companies’ SEC 10-K annual reports to build a market-wide knowledge graph. Our goal is to trace how a disruption at one supplier could reach companies several links down the supply chain.",
   ],
   [
     "AI Forge — ChiPT",
@@ -262,7 +262,7 @@ function Work({
         <details>
           <summary>
             {name.startsWith("MI.")
-              ? "Explore a 10-K example"
+              ? "Trace a supply disruption"
               : "Technical details"}
           </summary>
           {name.startsWith("MI.") && <Explorer id="minds" />}
