@@ -27,8 +27,9 @@ export function RouteChoice() {
         <span className="choice-label">STEVEN KISS · MACHINE LEARNING</span>
         <h2 id="choice-title">Choose your route</h2>
         <div className="paths">
-          <a href="/climb/">
+          <a href="/climb/" autoFocus>
             <img src="/work/chipt-hero.webp" alt="" />
+            <small className="route-pick">Recommended</small>
             <strong>
               Immersive journey <span>→</span>
             </strong>
@@ -37,7 +38,7 @@ export function RouteChoice() {
               camp.
             </span>
           </a>
-          <button autoFocus>
+          <button>
             <img src="/sunrise.webp" alt="" />
             <strong>
               Compact view <span>→</span>
