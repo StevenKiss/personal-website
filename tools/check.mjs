@@ -114,29 +114,7 @@ try {
           .evaluate((e) => e.getBoundingClientRect().top),
       ) < 160,
     );
-    const demo = p.locator(".explorer");
-    const click = (name) =>
-      demo.getByRole("button", { name, exact: true }).click();
-    const result = () => demo.locator("output").innerText();
-    if (id === "ibotta") {
-      await demo.locator("input").check();
-      await click("88");
-      assert.equal(
-        await demo.getByRole("button", { name: "5", exact: true }).count(),
-        0,
-      );
-      await click("9");
-      assert.match(await result(), /Decaf beans/);
-    } else if (id === "chipt") {
-      await click("Approve draft");
-      assert.match(await result(), /exception/);
-      await click("Edit to exclude exams");
-      assert.match(await result(), /Published/);
-    } else {
-      assert.match(await result(), /0.625/);
-      await demo.locator("input").fill("75");
-      assert.match(await result(), /0.750/);
-    }
+    assert.equal(await p.locator(".explorer").count(), 0);
     await audit(p);
   }
   await p.addInitScript(() => {

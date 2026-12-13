@@ -1,4 +1,3 @@
-import { Explorer } from "../Explorer";
 import type { ReactNode } from "react";
 import { Artifact, Bars, Code, Decisions, Flow, Photos, Section, Stats, Video } from "./ui";
 
@@ -39,7 +38,6 @@ const ibotta: CaseStudy = {
       </Section>
 
       <Section id="approach" kicker="HOW IT WORKS" title="Filtering offers as the model writes">
-        <Explorer id="ibotta" />
         <Flow caption="Stage 1 (steps 1–4) runs on Spark/Delta Lake; stage 2 (steps 5–6) fine-tunes and serves the model."
           steps={[
             { t: "Offer content", d: "Rebuilt one row per offer from the product, brand and tag tables" },
@@ -114,7 +112,6 @@ const chipt: CaseStudy = {
       </Section>
 
       <Section id="approach" kicker="HOW IT WORKS" title="From a student's question to a verified, cited answer">
-        <Explorer id="chipt" />
         <Flow steps={[
           { t: "Student asks", d: "A question in their course's Q&A thread" },
           { t: "Answer cache", d: "Reuses a previously approved answer to a similar question" },
@@ -178,8 +175,7 @@ const tmic: CaseStudy = {
         <p>Surgeons summarise a good recovery as a <strong>textbook outcome</strong>: none of six complications (a clinically relevant pancreatic fistula, haemorrhage, bile leak, readmission within 30 days, death within 30 days, or a severe complication). In our cohort, 188 of 311 patients (60.45%) achieved it. Could information available <em>before</em> surgery predict who would?</p>
       </Section>
 
-      <Section id="approach" kicker="HOW IT WORKS" title="Measuring how well the model ranks patients">
-        <Explorer id="tmic" />
+      <Section id="approach" kicker="HOW IT WORKS" title="Combining CT measurements with health records">
         <Flow steps={[
           { t: "Segment", d: "TotalSegmentator isolates pancreas, liver, kidneys, spleen and portal/splenic vein" },
           { t: "Measure", d: "PyRadiomics extracts shape, intensity, texture, wavelet and LoG features per organ", hl: true },

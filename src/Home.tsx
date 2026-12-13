@@ -248,11 +248,6 @@ function Work({
               Case study <Icon />
             </a>
           )}
-          {r.caseStudy && (
-            <a href={r.caseStudy + "#approach"}>
-              Try example <Icon />
-            </a>
-          )}
           {r.links?.map((x) => (
             <a key={x.href} href={x.href}>
               {x.label} <Icon name="out" />
@@ -265,7 +260,7 @@ function Work({
               ? "Trace a supply disruption"
               : "Technical details"}
           </summary>
-          {name.startsWith("MI.") && <Explorer id="minds" />}
+          {name.startsWith("MI.") && <Explorer />}
           {roles.map((x) => (
             <ul key={x.org}>
               {x.pitches.map((t) => (

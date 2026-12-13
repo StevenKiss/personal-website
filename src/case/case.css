@@ -91,4 +91,4 @@
 
 .study-nav{display:flex;gap:12px 22px;flex-wrap:wrap;padding:18px 0;color:var(--gold);font-weight:600}
 
-.study-nav{align-items:center;border-bottom:1px solid #ffffff26;margin-bottom:-24px}.study-nav a{padding:10px 0}.study-nav a:first-child{border-radius:24px;background:#ffca82;color:#101932;padding:11px 20px}.study-nav a:hover{text-decoration:underline}.cs-section .explorer{margin:12px 0 30px}.cs .cs-lede{max-width:68ch;color:#f4f5fa}
+.study-nav{align-items:center;border-bottom:1px solid #ffffff26;margin-bottom:-24px}.study-nav a{padding:10px 0}.study-nav a:first-child{border-radius:24px;background:#ffca82;color:#101932;padding:11px 20px}.study-nav a:hover{text-decoration:underline}.cs .cs-lede{max-width:68ch;color:#f4f5fa}

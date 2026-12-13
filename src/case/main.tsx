@@ -36,7 +36,7 @@ function CasePage() {
         </div>
       </div>
       <main id="cs-main" className="wrap cs-main">
-        <nav className="study-nav" aria-label="Case study"><a href="#approach">Try the example ↓</a><a href="#challenge">Problem</a><a href="#results">Results</a>{id!=="ibotta" && <a href={id==="chipt"?"/papers/rag-chipt-poster.pdf":"/papers/medical-imaging-poster.pdf"}>Poster PDF</a>}{id==="chipt" && <a href="#presentation">Watch the talk</a>}</nav>
+        <nav className="study-nav" aria-label="Case study"><a href="#challenge">Problem</a><a href="#approach">Approach</a><a href="#results">Results</a>{id!=="ibotta" && <a href={id==="chipt"?"/papers/rag-chipt-poster.pdf":"/papers/medical-imaging-poster.pdf"}>Poster PDF</a>}{id==="chipt" && <a href="#presentation">Watch the talk</a>}</nav>
         {c.body}
         <section className="cs-section" aria-labelledby="stack-h">
           <span className="cs-kicker">TECH STACK</span>
