@@ -1,0 +1,127 @@
+html:has(.choice[open]) {
+  overflow: hidden;
+  scrollbar-gutter: stable;
+}
+.choice {
+  width: min(730px, 93vw);
+  max-width: none;
+  max-height: 92svh;
+  border-radius: 22px;
+  padding: clamp(18px, 3vw, 36px);
+  background: #0a192b;
+  color: #fff;
+  border: 1px solid #ffffff36;
+  box-shadow: 0 24px 90px #0009;
+  margin: auto;
+  overscroll-behavior: contain;
+}
+.choice::backdrop {
+  background: #040b17bd;
+  backdrop-filter: blur(7px);
+}
+.choice-label {
+  font: 600 11px var(--mono);
+  letter-spacing: 0.1em;
+  color: #ffbc73;
+}
+.choice h2 {
+  margin: 10px 0 24px;
+  font-size: clamp(28px, 4vw, 39px);
+}
+.dismiss {
+  position: absolute;
+  right: 10px;
+  top: 8px;
+  font-size: 25px;
+  width: 42px;
+  height: 42px;
+}
+.paths {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+.paths > * {
+  background: #12253b;
+  color: #fff;
+  display: block;
+  text-align: left;
+  padding: 0 0 20px;
+  border: 1px solid #ffffff38;
+  border-radius: 14px;
+  overflow: hidden;
+  font-weight: 400;
+}
+.paths > *:hover,
+.paths > *:focus-visible {
+  border-color: #ffbb73;
+  color: white;
+  background: #1b344d;
+}
+.paths img {
+  display: block;
+  width: 100%;
+  height: 146px;
+  object-fit: cover;
+  object-position: 76% center;
+}
+.paths strong,
+.paths > * > span {
+  display: block;
+  padding: 0 18px;
+}
+.paths strong {
+  font-size: 19px;
+  letter-spacing: -0.035em;
+  margin: 14px 0 5px;
+}
+.paths strong span {
+  float: right;
+  color: #ffbc73;
+}
+.paths > * > span {
+  font-size: 14px;
+  color: #d0deef;
+}
+.mode,
+.dismiss:hover {
+  color: #ffbb73;
+}
+#top .head {
+  gap: 20px;
+}
+#top nav {
+  gap: clamp(12px, 1.7vw, 24px);
+}
+@media (max-width: 880px) {
+  #top nav {
+    gap: 0;
+  }
+  #top .head {
+    gap: 10px;
+  }
+}
+@media (max-width: 620px) {
+  .paths {
+    grid-template-columns: 1fr;
+  }
+  .paths img {
+    height: clamp(65px, 14svh, 122px);
+  }
+  .paths strong {
+    margin-top: 9px;
+  }
+  .paths > * {
+    padding-bottom: 12px;
+  }
+  .choice h2 {
+    margin-bottom: 14px;
+  }
+}
+@media (max-height: 550px) {
+  .paths img {
+    display: none;
+  }
+}
+
+.paths>*:focus-visible{outline:2px solid #ffbb73;outline-offset:3px}

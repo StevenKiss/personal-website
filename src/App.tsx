@@ -199,12 +199,12 @@ function Header({ heli, onHeli, quality, onQuality }: { heli: boolean; onHeli: (
   return (
     <header className="topbar">
       <div className="wrap topbar-inner">
-        <a href="/" className="brand">
+        <a href="/?view=compact" className="brand">
           <svg width="28" height="28" viewBox="0 0 34 34" aria-hidden="true">
             <path d="M2 30 L13 10 L18 17 L22 12 L32 30 Z" fill="none" stroke="#f2c46d" strokeWidth="2.2" strokeLinejoin="round" />
             <path d="M11 14 L13 10 L15.5 13.5" fill="none" stroke="#f3efe6" strokeWidth="2.2" strokeLinejoin="round" />
           </svg>
-          <span>← Portfolio</span>
+          <span>← Compact view</span>
         </a>
         {!heli && (
           <select className="jump" value="" aria-label="Jump to a chapter" onChange={e=>{ const id=e.target.value; if(id) location.hash=id; }}>
@@ -313,9 +313,9 @@ function Hero() {
             <img className="avatar" src="/images/avatar.webp" alt="Steven Kiss" width="96" height="96" />
             <span className="sign">LONDOROSSI GATE · 7,380 FT · LEMOSHO ROUTE</span>
           </div>
-          <h1 id="hero-h">Kilimanjaro</h1>
-          <p className="tagline">Seven days to Uhuru Peak</p>
-          <p className="lede">I’m Steven Kiss. On January 3, 2026, I reached the summit at 6:51 am. Follow my route from the rainforest to the crater rim, with a chapter of my career at each camp.</p>
+          <h1 id="hero-h">Steven Kiss</h1>
+          <p className="tagline">Machine learning engineer &amp; researcher</p>
+          <p className="lede">I reached the summit of Kilimanjaro at 6:51 am on January 3, 2026. Follow my route from the rainforest to the crater rim, with a chapter of my career at each camp.</p>
           <div className="cta-row">
             <a className="cta primary" href="#shira1" onClick={onDrive}>Start the drive <span aria-hidden="true">↓</span></a>
 
@@ -355,18 +355,16 @@ function RouteCard({ r }: { r: Route }) {
           <h3>{r.org}</h3>
           <span className="role">{r.role}</span>
         </div>
-        <div className="grade" title="Route grade: how hard the problem was">
-          <span className="mono-label muted">GRADE</span>
-          <span className="grade-chip">{r.grade}</span>
-        </div>
+
       </div>
-      <div className="mono-meta"><span>FIRST ASCENT · {r.when}</span><span>{r.where}</span></div>
+      <div className="mono-meta"><span>{r.when}</span><span>{r.where}</span></div>
       <div className="bolts">
-        {r.bolts.map((b) => <div key={b.l} className="bolt"><span className="bolt-n">{b.n}</span><span className="bolt-l">{b.l}</span></div>)}
+        {r.bolts.slice(0,1).map((b) => <div key={b.l} className="bolt"><span className="bolt-n">{b.n}</span><span className="bolt-l">{b.l}</span></div>)}
       </div>
-      <details className="trail-extra"><summary>Work &amp; tools</summary>
+      <details className="trail-extra"><summary>More details</summary>
+      {r.bolts.slice(1).map(b=><p key={b.l}><b>{b.n}</b> {b.l}</p>)}
       <ul className="pitches">{r.pitches.map((p) => <li key={p}>{p}</li>)}</ul>
-      <div className="rack"><span className="mono-label muted">RACK</span>{r.rack.map((t) => <span key={t} className="chip">{t}</span>)}</div>
+      <div className="rack"><span className="mono-label muted">TOOLS</span>{r.rack.map((t) => <span key={t} className="chip">{t}</span>)}</div>
       {r.photos && (
         <div className="route-photos">
           {r.photos.map((p) => <a key={p.src} href={p.src} target="_blank" rel="noreferrer"><img {...pic(p.src, "(min-width: 1100px) 230px, 45vw")} alt={p.alt} loading="lazy" /></a>)}
@@ -418,13 +416,25 @@ function SideCrags() {
         <div className="panel wide reveal">
           <div className="zone-head">
             <span className="mono-label accent">PROJECTS · DESCENT · MILLENNIUM CAMP · 12,959 FT</span>
-            <h2 id="crags-h">Side crags</h2>
-            <p className="muted">Things I built for fun on rest days, graded like boulder problems: short, hard, and worth another try. Internships and research are on the climb above: <a className="inline-link" href="#shira1" onClick={(e) => { e.preventDefault(); glideToStop(1); }}>see my experience ↑</a></p>
+            <h2 id="crags-h">Projects</h2>
+
           </div>
-          <div className="crag-grid">
-            {CRAGS.map((c) => (
+          <ProjectGrid items={CRAGS.slice(0,4)} featured />
+          <details className="trail-extra"><summary>More projects ({CRAGS.length-4})</summary>
+            <ProjectGrid items={CRAGS.slice(4)} />
+          </details>
+
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function ProjectGrid({items,featured=false}:{items:typeof CRAGS;featured?:boolean}){return (<div className="crag-grid">
+            {items.map((c,i) => (
               <article key={c.name} className="crag">
-                <div className="crag-head"><h3>{c.name}</h3><span className="v-chip">{c.grade}</span></div>
+                {featured&&<a className="trail-thumb" href={c.href??"/previews/rebalancer.webp"} target="_blank" rel="noreferrer"><img src={"/previews/"+["rep","rebalancer","doodle","hanzi"][i]+".webp"} alt={c.name+" preview"} loading="lazy" width="930" height="600"/></a>}
+                <h3>{c.name}</h3>
                 <span className="mono-label muted">{c.when}</span>
                 <p>{c.desc}</p>
                 <details className="trail-extra"><summary>Implementation</summary><ul className="crag-points">{c.points.map((p) => <li key={p}>{p}</li>)}</ul>
@@ -434,12 +444,7 @@ function SideCrags() {
                 {!c.href && c.private && <span className="mono-label muted crag-private">{c.private.toUpperCase()}</span>}
               </article>
             ))}
-          </div>
-        </div>
-      </div>
-    </section>
-  );
-}
+          </div>);}
 
 function TrailRegister() {
   return (
@@ -448,12 +453,13 @@ function TrailRegister() {
         <div className="panel wide reveal">
           <div className="zone-head">
             <span className="mono-label accent">PAPERS/POSTERS · MWEKA TRAIL · SIGNED IN ALONG THE WAY</span>
-            <h2 id="register-h">Trail register</h2>
+            <h2 id="register-h">Papers &amp; posters</h2>
             <p className="muted">Papers and posters from research and coursework.</p>
           </div>
           <div className="paper-grid">
             {PAPERS.map((p) => (
               <a key={p.title} className="paper" href={p.href} target="_blank" rel="noreferrer">
+                <img className="poster-thumb" src={p.href?.replace("/papers/","/previews/").replace(".pdf",".png")} alt="" loading="lazy"/>
                 <span className="mono-label brown">{p.kind}</span>
                 <strong>{p.title}</strong>
                 <span className="paper-desc">{p.desc}</span>
@@ -689,6 +695,7 @@ function glideToStop(i: number) {
 }
 
 function TrailMap() {
+  const [expanded,expand]=useState(false);
   const [chapter, setChapter] = useState("");
   const [route, setRoute] = useState<RouteData | null>(null);
   const me = useRef<SVGCircleElement>(null), asc = useRef<SVGPathElement>(null), desc = useRef<SVGPathElement>(null);
@@ -716,7 +723,8 @@ function TrailMap() {
   if (!route || !geo) return null;
   const sectionId = (i: number) => document.querySelector<HTMLElement>(`[data-stop="${i}"]`)?.id || "main";
   return (
-    <nav className="trailmap" aria-label="Trail map: jump to a camp">
+    <nav className={expanded?"trailmap expanded":"trailmap"} aria-label="Trail map: jump to a camp">
+      <button className="map-toggle" aria-expanded={expanded} onClick={()=>expand(!expanded)}>{expanded?"Close map ×":"Map ↗"}</button>
       <span className="trailmap-title">{chapter || "LEMOSHO ROUTE"}</span>
       <svg viewBox={geo.view} role="group" aria-label="Map of the route up Kilimanjaro">
         <circle cx={0} cy={0} r={13} className="tm-crater" />
@@ -726,7 +734,7 @@ function TrailMap() {
         <path d={geo.ascent} className="tm-todo" pathLength={1} />
         <path d={geo.ascent} className="tm-asc" pathLength={1} strokeDasharray="0 1" ref={asc} />
         {route.camps.filter((c) => c.id in CAMP_STOP).map((c) => (
-          <a key={c.id} href={`#${sectionId(CAMP_STOP[c.id])}`} onClick={(e) => { e.preventDefault(); glideToStop(CAMP_STOP[c.id]); }} onMouseEnter={() => setChapter(chapters[CAMP_STOP[c.id]])} onMouseLeave={() => setChapter("")}
+          <a key={c.id} href={`#${sectionId(CAMP_STOP[c.id])}`} onClick={(e) => { e.preventDefault(); expand(false); glideToStop(CAMP_STOP[c.id]); }} onMouseEnter={() => setChapter(chapters[CAMP_STOP[c.id]])} onMouseLeave={() => setChapter("")}
             onFocus={() => setChapter(chapters[CAMP_STOP[c.id]])} onBlur={() => setChapter("")}
             aria-label={chapters[CAMP_STOP[c.id]]+" · "+c.label}>
             <title>{chapters[CAMP_STOP[c.id]]} · {c.label}</title>

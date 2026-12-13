@@ -408,3 +408,24 @@ main, .topbar, .altimeter { position: relative; z-index: 1; }
 
 .trailmap-title{display:block;white-space:nowrap;letter-spacing:.04em}
 @media(prefers-reduced-motion:reduce){.scene-ready .scene-fallback{transition:none}}
+
+.site .route{gap:10px}
+.site .route .bolt{display:flex;align-items:center;gap:14px}
+.site .route .bolt-n{flex-shrink:0}
+.site .trail-extra[open]{display:grid;gap:12px}
+.site .crag-grid,.site .paper-grid{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+.site .crag{gap:8px}
+.trail-thumb img{display:block;width:100%;height:auto;border-radius:9px}
+.poster-thumb{width:100%;height:148px;object-fit:contain;background:white;border-radius:6px}
+.site .paper{gap:9px}
+.site .paper-link{font-weight:650}
+.map-toggle{display:none}
+@media(max-width:1150px){
+.site .trailmap{display:block;width:auto;bottom:12px;right:12px;padding:0}
+.site .trailmap.expanded{width:min(270px,85vw);padding:8px}
+.site .trailmap:not(.expanded) :is(svg,.trailmap-title){display:none}
+.map-toggle{display:block;margin-left:auto;border:0;background:transparent;color:var(--gold);padding:12px;font:600 13px var(--mono);cursor:pointer}
+}
+@media(max-width:660px){.site .crag-grid,.site .paper-grid{grid-template-columns:1fr}.site .brand{font-size:12px}}
+
+@media(max-width:1150px){.site .footnote{padding-right:76px}.site .foot{padding-bottom:66px}}

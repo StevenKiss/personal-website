@@ -1,13 +1,6 @@
 # Steven Kiss — Machine learning portfolio
 
-The illustrated homepage leads into a full-screen, scroll-driven Kilimanjaro
-journey. The header switches between the mountain and compact views of the same
-portfolio. The browser remembers that choice. Reduced-motion visitors start in
-compact view. The original detailed [expedition](https://steventkiss.com/climb/)
-remains available under `/climb/`. Legacy camp links forward there.
-
-The scene follows the section IDs in `src/Ascent.tsx`. Keep those IDs in document
-order when editing the content. The case studies are under `/work/`.
+The first scroll on the illustrated homepage opens a choice between the original 3D expedition at `/climb/` and the compact portfolio. Direct section links and `/?view=compact` skip the prompt. Both views use the same career records and thumbnails. The case studies are under `/work/`.
 
 ## Local development
 

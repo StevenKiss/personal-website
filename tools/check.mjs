@@ -88,17 +88,16 @@ try {
       await p.locator(".photo button").last().click();
       await p.locator(".choices button").last().click();
       await audit(p);
-      await p.locator(".menu").click();
-      await p.locator(".mode").click();
-      await p.locator(".expedition").waitFor();
-      await p.locator("#experience").evaluate((el) => el.scrollIntoView());
-      await audit(p);
-      await p.locator(".menu").click();
-      await p.locator(".mode").click();
-      await p.locator(".compact").waitFor();
-      assert.equal(await p.locator("canvas").count(), 0);
     }
   }
+  await p.goto("/");
+  await p.mouse.wheel(0, 120);
+  await p.locator("dialog[open]").waitFor();
+  await audit(p);
+  await p.locator(".paths button").click();
+  await p.mouse.wheel(0, 150);
+  assert.equal(await p.locator("dialog[open]").count(), 0);
+  await p.goto("/?view=compact");
   if (process.env.CAPTURE)
     for (const id of ["experience", "projects", "research", "about"]) {
       await p.locator("#" + id).evaluate((e) => e.scrollIntoView());
@@ -133,6 +132,9 @@ try {
   await p.waitForURL("**/climb/#barafu");
   await check(p, "/climb/");
   await p.locator(".scene-fallback").first().waitFor();
+  await p.locator(".map-toggle").click();
+  await p.locator(".trailmap svg").waitFor();
+  await p.locator(".map-toggle").click();
   await p.locator(".jump").selectOption("barranco");
   await p.waitForURL("**/#barranco");
   await p.locator("#barranco summary").first().click();
